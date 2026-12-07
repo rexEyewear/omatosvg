@@ -3,8 +3,12 @@ import { CONFIG } from './config.js';
 import { VIEWS, VIEW_BY_KEY } from './views.js';
 import * as store from './store.js';
 import { makeZip } from './zip.js';
+import { sha256 } from './sha256.js';
+import { updateRevision } from './revision.js';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
+const VIEW_KEYS = VIEWS.map(v => v.key);
+const bumpRevision = () => updateRevision(scan, VIEW_KEYS);
 const $ = id => document.getElementById(id);
 let layout = null;
 let scan = null;          // current scan record
@@ -54,7 +58,7 @@ async function initHome() {
 }
 
 function resume() {
-  if (!scan.print) return show('s-print');
+  if (!scan.print) return showPrint();
   const i = nextOpenView(0);
   if (i < 0) showSummary(); else startCapture(i);
 }
@@ -62,9 +66,36 @@ function resume() {
 $('btn-new').onclick = async () => {
   scan = { id: newScanId(), createdAt: new Date().toISOString(), views: {}, attempts: {}, print: null };
   await save();
-  show('s-print');
+  showPrint();
 };
-async function setPrint(p) { scan.print = p; await save(); startCapture(nextOpenView(0)); }
+async function setPrint(p) {
+  const recalibrating = VIEWS.some(v => scan.views[v.key]?.status === 'accepted');
+  scan.print = p;
+  if (recalibrating) await reanalyseAccepted();
+  bumpRevision();
+  await save();
+  if (recalibrating) return showSummary();
+  startCapture(nextOpenView(0));
+}
+
+function showPrint() {
+  const p = scan.print;
+  $('print-current').textContent = p ? `Current: ${p.verified ? `measured ${p.measuredMm} mm` : 'not measured'}. Changing it re-measures the accepted photos and issues a new capture revision.` : '';
+  $('print-current').hidden = !p;
+  show('s-print');
+}
+
+// Re-measure every accepted photo from its stored bytes with the current calibration.
+async function reanalyseAccepted() {
+  for (const v of VIEWS) {
+    const r = scan.views[v.key];
+    if (r?.status !== 'accepted') continue;
+    const blob = await store.getImage(`${scan.id}/${v.key}`);
+    const { result } = await analyseBlob(blob, v);
+    // keep an explicit "kept unscaled" decision unscaled
+    r.analysis = result;
+  }
+}
 $('btn-print-ok').onclick = () => setPrint({ status: 'measured', measuredMm: 100, correction: 1, verified: true });
 $('btn-print-other').onclick = () => {
   const v = parseFloat($('print-mm').value);
@@ -73,6 +104,7 @@ $('btn-print-other').onclick = () => {
 };
 $('btn-print-skip').onclick = () => setPrint({ status: 'unchecked', measuredMm: null, correction: 1, verified: false });
 $('btn-home').onclick = () => initHome();
+$('btn-recal').onclick = () => showPrint();
 
 // ---------------------------------------------------------------- capture screen
 function renderDots() {
@@ -106,6 +138,7 @@ $('btn-skip').onclick = async () => {
     : `Skip the ${v.title.toLowerCase()} view? It will be marked missing in the bundle.`;
   if (!confirm(why)) return;
   scan.views[v.key] = { status: 'missing', reason: 'skipped by user', at: new Date().toISOString() };
+  bumpRevision();
   await save();
   advance();
 };
@@ -249,6 +282,23 @@ async function captureFromVideo(mode) {
   live.busy = false;
 }
 
+async function analyseBlob(blob, v) {
+  const bmp = await createImageBitmap(blob);
+  const k = Math.min(1, CONFIG.analysisLongSide / Math.max(bmp.width, bmp.height));
+  const ac = document.createElement('canvas');
+  ac.width = Math.round(bmp.width * k); ac.height = Math.round(bmp.height * k);
+  const ag = ac.getContext('2d', { willReadFrequently: true });
+  ag.imageSmoothingQuality = 'high';
+  ag.drawImage(bmp, 0, 0, ac.width, ac.height);
+  const result = analyze(ag.getImageData(0, 0, ac.width, ac.height), v, layout, {
+    origWidth: bmp.width, origHeight: bmp.height,
+    printCorrection: scan.print?.correction || 1, printVerified: !!scan.print?.verified,
+  });
+  delete result.view;
+  bmp.close?.();
+  return { result, canvas: ac };
+}
+
 async function processCapture(source, mode) {
   const v = VIEWS[viewIdx];
   const W = source.width, H = source.height;
@@ -258,17 +308,8 @@ async function processCapture(source, mode) {
   full.width = Math.round(W * cap); full.height = Math.round(H * cap);
   full.getContext('2d').drawImage(source, 0, 0, full.width, full.height);
   const blob = await new Promise(r => full.toBlob(r, 'image/jpeg', 0.92));
-  const k = Math.min(1, CONFIG.analysisLongSide / Math.max(full.width, full.height));
-  const ac = document.createElement('canvas');
-  ac.width = Math.round(full.width * k); ac.height = Math.round(full.height * k);
-  const ag = ac.getContext('2d', { willReadFrequently: true });
-  ag.imageSmoothingQuality = 'high';
-  ag.drawImage(full, 0, 0, ac.width, ac.height);
-  const result = analyze(ag.getImageData(0, 0, ac.width, ac.height), v, layout, {
-    origWidth: full.width, origHeight: full.height,
-    printCorrection: scan.print?.correction || 1, printVerified: !!scan.print?.verified,
-  });
-  delete result.view;
+  // analyse the stored JPEG itself, so the bundle's measurements reproduce from its own files
+  const { result, canvas: ac } = await analyseBlob(blob, v);
   scan.attempts[v.key] = (scan.attempts[v.key] || 0) + 1;
   await save();
   pending = { blob, result, mode, width: full.width, height: full.height, analysisCanvas: ac, capturedAt: new Date().toISOString() };
@@ -337,8 +378,11 @@ async function accept(decisions) {
     status: 'accepted', captureMode: p.mode, capturedAt: p.capturedAt,
     image: { width: p.width, height: p.height, analysisWidth: p.analysisCanvas.width, analysisHeight: p.analysisCanvas.height },
     decisions, analysis: p.result,
+    imageSha256: sha256(new Uint8Array(await p.blob.arrayBuffer())),
+    attemptsAtAcceptance: scan.attempts[v.key] || 1,
   };
   pending = null;
+  bumpRevision();
   await save();
   advance();
 }
@@ -365,6 +409,7 @@ async function showSummary() {
   for (const li of $('sum-list').querySelectorAll('li')) li.querySelector('button').onclick = () => { returnToSummary = true; startCapture(VIEWS.findIndex(v => v.key === li.dataset.key)); };
   const p = scan.print;
   $('sum-print').textContent = p?.verified ? `Print check: measured ${p.measuredMm} mm on the 100 mm line (correction ×${p.correction.toFixed(3)}).` : 'Print check: not measured. Scaled views carry extra uncertainty.';
+  $('sum-rev').textContent = scan.captureRevision || '';
   $('export-note').textContent = scan.exportedAt ? `Last exported ${new Date(scan.exportedAt).toLocaleString()}` : '';
   show('s-summary');
 }
@@ -373,16 +418,30 @@ $('btn-export').onclick = async () => {
   const missing = VIEWS.filter(v => scan.views[v.key]?.status !== 'accepted');
   if (missing.length && !confirm(`${missing.map(v => v.title).join(', ')} will be marked missing in the bundle. Export anyway?`)) return;
   const blob = await buildBundle();
+  const fname = `${scan.id}_${scan.captureRevision}.zip`;
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = `${scan.id}.zip`;
+  a.href = URL.createObjectURL(blob); a.download = fname;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   scan.exportedAt = new Date().toISOString();
   await save();
-  $('export-note').textContent = `Saved ${scan.id}.zip (${(blob.size / 1e6).toFixed(1)} MB). On iPhone it goes to Files › Downloads; on Android to Downloads.`;
+  $('export-note').textContent = `Saved ${fname} (${(blob.size / 1e6).toFixed(1)} MB). On iPhone it goes to Files › Downloads; on Android to Downloads.`;
 };
 
+async function ensureImageHashes() {
+  for (const v of VIEWS) {
+    const r = scan.views[v.key];
+    if (r?.status === 'accepted' && !r.imageSha256) {
+      const b = await store.getImage(`${scan.id}/${v.key}`);
+      r.imageSha256 = sha256(new Uint8Array(await b.arrayBuffer()));
+    }
+  }
+}
+
 export async function buildBundle() {
+  await ensureImageHashes();
+  if (bumpRevision()) await save();   // only for scans saved before revisions existed
+  const ids = { scanId: scan.id, captureRevision: scan.captureRevision };
   const files = [];
   const views = {};
   for (const v of VIEWS) {
@@ -393,8 +452,8 @@ export async function buildBundle() {
       files.push({ name: file, data: new Uint8Array(await b.arrayBuffer()) });
       const a = r.analysis;
       views[v.key] = {
-        status: 'accepted', title: v.title, file, captureMode: r.captureMode, capturedAt: r.capturedAt,
-        attempts: scan.attempts[v.key] || 1, image: r.image, scaleIntent: v.scale,
+        ...ids, status: 'accepted', title: v.title, file, imageSha256: r.imageSha256, captureMode: r.captureMode, capturedAt: r.capturedAt,
+        attempts: r.attemptsAtAcceptance || 1, image: r.image, scaleIntent: v.scale,
         scale: a.scale, measurements: a.measurements,
         checks: { passed: a.ok, issuesAtAcceptance: a.issues, metrics: a.metrics },
         markersAnalysisPx: a.markers, userDecisions: r.decisions,
@@ -416,14 +475,16 @@ export async function buildBundle() {
   ];
   if (!scan.print?.verified) notes.push('The printed 100 mm check line was not measured, so print scaling may be off by a few percent.');
   const manifest = {
-    schema: 'frame-capture-bundle/1', scanId: scan.id, app: { name: 'frame-capture-prototype', version: APP_VERSION },
+    schema: 'frame-capture-bundle/2', scanId: scan.id, captureRevision: scan.captureRevision,
+    captureRevisionDefinition: 'Fingerprint of the capture: scan ID, print calibration, and per view the accepted photo (image sha256, capture time, user decisions) or the skip. Export time, attempt counts and rejected retakes do not change it. Same revision = same photos and same calibration.',
+    revisionHistory: scan.revisionHistory, app: { name: 'frame-capture-prototype', version: APP_VERSION },
     createdAt: scan.createdAt, exportedAt: new Date().toISOString(),
     print: scan.print, reference: { layoutVersion: layout.version, strip: layout.strip, mat: layout.mat },
     analyzerConfig: CONFIG, viewOrder: VIEWS.map(v => v.key), views, uncertaintyNotes: notes,
     privacy: 'Images were processed on the device only. EXIF metadata (including location) is stripped by re-encoding.',
   };
   files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 1) });
-  const lines = [`Frame capture bundle ${scan.id}`, '', ...VIEWS.map(v => { const x = views[v.key]; return `${v.title}: ${x.status}${x.status === 'accepted' ? ` (${x.scale.status}${x.scale.status === 'scaled' ? ', ' + x.scale.method : ''}, ${x.captureMode})` : ` (${x.reason})`}`; }), '', ...notes.map(n => '- ' + n), ''];
+  const lines = [`Frame capture bundle`, `scanId: ${scan.id}`, `captureRevision: ${scan.captureRevision}`, '', ...VIEWS.map(v => { const x = views[v.key]; return `${v.title}: ${x.status}${x.status === 'accepted' ? ` (${x.scale.status}${x.scale.status === 'scaled' ? ', ' + x.scale.method : ''}, ${x.captureMode})` : ` (${x.reason})`}`; }), '', ...notes.map(n => '- ' + n), ''];
   files.push({ name: 'README.txt', data: lines.join('\n') });
   return makeZip(files.map(f => ({ name: `${scan.id}/${f.name}`, data: f.data })));
 }

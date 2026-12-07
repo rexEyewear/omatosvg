@@ -30,6 +30,7 @@
       <p class="eyebrow">Before you start</p>
       <h2>Check your printout</h2>
       <p class="lead">Measure the long check line on the printout with a ruler.</p>
+      <p id="print-current" class="small muted" hidden></p>
       <button id="btn-print-ok" class="btn primary">It measures exactly 100 mm</button>
       <div class="card">
         <label for="print-mm" class="small">It measures something else:</label>
@@ -84,9 +85,11 @@
   <section id="s-summary" class="screen" hidden>
     <div class="pad">
       <p class="eyebrow">Scan <span id="sum-id"></span></p>
+      <p class="small muted">Capture revision <span id="sum-rev"></span></p>
       <h2>Overview</h2>
       <ul id="sum-list" class="views"></ul>
       <div id="sum-print" class="small muted"></div>
+      <button id="btn-recal" class="btn ghost">Change print calibration</button>
       <button id="btn-export" class="btn primary">Export bundle (.zip)</button>
       <p id="export-note" class="small muted"></p>
       <button id="btn-home" class="btn ghost">Back to start</button>

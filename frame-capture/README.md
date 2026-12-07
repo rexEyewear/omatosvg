@@ -23,7 +23,8 @@ HTTPS needs the `openssl` command, which macOS and Linux already have. The certi
 3. **Auto capture** fires when the preview has been steady for 0.8 s (frame to frame difference) and the quick checks pass. The shutter button is always there as a manual fallback, and "Camera app" uses the phone's native camera.
 4. **Review.** Every capture is fully analysed. Defects it can detect block acceptance with a plain reason and a Retake button. A missing or unreliable scale reference never blocks the photo: the user chooses to retake with the reference or keep the view explicitly unscaled.
 5. **Overview.** Accepted views stay put. Retaking one view never touches the others, and a failed retake can fall back to the previous good photo. A view can be skipped; it is recorded as missing, never mirrored from the other side.
-6. **Export** writes `<scanId>.zip`.
+6. **Export** writes `<scanId>_<captureRevision>.zip`.
+7. **Change print calibration** (on the overview) re-measures every accepted photo from its stored bytes with the new correction.
 
 ### Which views are scaled
 
@@ -52,6 +53,28 @@ Scale comes from a homography fitted to every visible marker corner (8 to 16 poi
 
 ## Bundle format (the handoff contract)
 
+### Scan ID and capture revision
+
+Every bundle names two IDs, in `manifest.json`, in every `views/*.json`, in `README.txt` and in the file name:
+
+* `scanId` (e.g. `FC-20261207-153012-7K3Q`) is fixed when the scan starts and never changes.
+* `captureRevision` (e.g. `cr-50acb9361a373841d11a5cff`) is a fingerprint of the capture: the scan ID, the print calibration, and for each view either the accepted photo (sha256 of the stored JPEG, its capture time, the user's decisions such as "kept unscaled") or the skip.
+
+So:
+
+| What happens | scanId | captureRevision |
+|---|---|---|
+| Same capture downloaded again later | same | same (only `exportedAt` differs) |
+| Retake rejected, original photo kept | same | same |
+| Replacement photo accepted (any view) | same | new |
+| Print calibration changed | same | new |
+| Same calibration entered again | same | same |
+| View skipped | same | new |
+
+Export time, attempt counters and rejected retakes are not inputs, so they cannot move the revision. `revisionHistory` in the manifest lists every revision of the scan with its time and what changed (for example `leftTemple photo replaced`, `calibration changed (100 -> 98 mm on the 100 mm line)`). The hash is computed in plain JS so it also works on plain HTTP, where the browser's own crypto API is unavailable.
+
+### Layout
+
 ```
 FC-20261207-153012-7K3Q/
   manifest.json          everything below, plus print check, reference layout, analyzer settings
@@ -63,14 +86,14 @@ FC-20261207-153012-7K3Q/
   views/angled.jpg|json
 ```
 
-`manifest.json` has `schema: "frame-capture-bundle/1"`, `scanId`, `print` (`verified`, `measuredMm`, `correction`), `reference` (marker layout in mm), `analyzerConfig`, `viewOrder`, `uncertaintyNotes` and `views`. Each view is either
+`manifest.json` has `schema: "frame-capture-bundle/2"`, `scanId`, `captureRevision`, `captureRevisionDefinition`, `revisionHistory`, `print` (`verified`, `measuredMm`, `correction`), `reference` (marker layout in mm), `analyzerConfig`, `viewOrder`, `uncertaintyNotes` and `views`. Each view is either
 
-* `status: "accepted"` with `file`, `captureMode` (`auto`, `manual`, `camera-app`), `attempts`, `image` sizes, `scale`, `measurements`, `checks`, `markersAnalysisPx`, `userDecisions`; or
+* `status: "accepted"` with `scanId`, `captureRevision`, `file`, `imageSha256`, `captureMode` (`auto`, `manual`, `camera-app`), `attempts` (count when this photo was accepted), `image` sizes, `scale`, `measurements`, `checks`, `markersAnalysisPx`, `userDecisions`; or
 * `status: "missing"` with `reason` and a note that nothing was mirrored or inferred.
 
 `scale` is either `{status: "scaled", method, markersUsed, pxPerMmAtFrame, homographyMmToAnalysisPx, analysisToOriginalScale, reprojectionRmsPx, tiltRatio, estimatedCameraDistanceMm, printCorrection, printVerified, relativeSigma, planeAssumption}` or `{status: "unscaled", reason}`. The homography maps reference mm to analysis pixels; multiply by `analysisToOriginalScale` for the stored JPEG.
 
-Measurements are estimates with `valueMm` and `u95Mm` (an approximate 95% band combining marker fit, the plane assumption, the print check and edge localisation). Front: overall width and height, boxing A and B per lens, DBL. Image left is the wearer's right lens and is labelled that way. Temples: the longest straight line across the silhouette (tip to the raised front), which is not the length along the curve. Unscaled views carry pixel values only, marked "do not convert to mm".
+Measurements are computed from the stored JPEG itself, so they reproduce from the bundle's own files. They are estimates with `valueMm` and `u95Mm` (an approximate 95% band combining marker fit, the plane assumption, the print check and edge localisation). Front: overall width and height, boxing A and B per lens, DBL. Image left is the wearer's right lens and is labelled that way. Temples: the longest straight line across the silhouette (tip to the raised front), which is not the length along the curve. Unscaled views carry pixel values only, marked "do not convert to mm".
 
 ## Tests
 
@@ -81,7 +104,7 @@ cd frame-capture/tests
 python3 gen_fixtures.py dev                 # 30 dev fixtures
 node run-fixtures.mjs dev                   # analyzer in a phone sized Chromium
 python3 gen_fixtures.py y4m /tmp/cam.y4m    # fake camera video
-node e2e.mjs /tmp/cam.y4m /tmp/e2e          # full phone flow + bundle checks
+node e2e.mjs /tmp/cam.y4m /tmp/e2e          # full phone flow, seven exports, revision cases
 node check-print.mjs /tmp                   # printable reference decodes at true size
 python3 gen_fixtures.py holdout && node run-fixtures.mjs holdout
 ```
@@ -92,7 +115,7 @@ Needs Python 3 with numpy and Pillow, Node 18+, and Playwright with Chromium.
 
 * **Dev, 30/30.** Round, rectangular and cat eye fronts in small, medium and large sizes, black, tortoise and navy, a thin metal style rim, an asymmetric frame (round left lens, rectangular right lens, different sizes), a strongly rolled and tilted shot, an asymmetric temple pair of different lengths. 66 measurements, worst error 0.27 mm, mean 0.17 mm, every one inside its own stated band. Every detectable defect (gaussian blur, motion blur, clipped front, clipped temple, finger on the front, hand on a temple, underexposure, frame too far away, motion blurred top, blurred angled) requested a retake with the right reason. Mild blur (sigma 1 px) was correctly accepted. Missing strip, single marker, two of four mat markers and an extremely oblique strip all left the photo acceptable but refused to invent a scale. The coin on the rim was not detected, as expected and documented.
 * **Holdout, 5/5, run once after freezing.** Aviator with a double bridge (an extra enclosed opening the dev set never had), asymmetric hexagonal lenses, a clipped aviator, a blurred hexagon, a thin temple. Worst error 0.27 mm.
-* **End to end:** see `tests/results/e2e.txt`. Auto capture from a live (fake) camera, retake flow, skipped temple recorded as missing with no file, explicit keep unscaled, the front photo byte identical across two exports after other views were retaken, persistence across reload.
+* **End to end:** see `tests/results/e2e.txt`. Auto capture from a live (fake) camera, retake flow, skipped temple recorded as missing with no file, explicit keep unscaled, and seven exports covering the revision rules: a repeat download keeps both IDs, a rejected retake keeps the revision, an accepted replacement and a calibration change each issue a new revision under the same scan ID, and recalibration rescales the front measurements by exactly the correction (x0.98) without touching any photo.
 * **Printable reference:** PDF at A4 and Letter rasterised at 254 dpi measures exactly 184 x 250 mm across the mat markers and 162 mm across the strip; the detector decodes all 7 markers from the rendered page.
 
 ### Not tuning to fixtures
@@ -122,6 +145,8 @@ src/geometry.js          homography fit, hull, line fit
 src/config.js            the single set of analyzer limits (frozen)
 src/views.js             the five steps and their instructions
 src/layout.json          marker codes and printed positions in mm
+src/revision.js          capture revision fingerprint and history
+src/sha256.js            plain JS SHA-256 (works without https)
 src/store.js, zip.js     on device storage, zip writer
 tests/                   fixture generator, runners, results
 ```

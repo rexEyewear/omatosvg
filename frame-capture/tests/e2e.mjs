@@ -92,38 +92,117 @@ await page.click('#rev-actions >> text=Use this photo');
 await visible('s-summary');
 await shot('09-summary');
 
-// Retake FRONT from the summary with a bad photo, keep the previous good one
+// ---------------------------------------------------------------- exports and capture revisions
+const truth = JSON.parse(fs.readFileSync(y4m + '.json', 'utf8')).truth;
+const inspect = (zip) => JSON.parse(execFileSync('python3', [path.join(HERE, 'inspect_bundle.py'), zip], { encoding: 'utf8' }));
+let n = 0;
+async function exportZip(label) {
+  await visible('s-summary');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-export')]);
+  const p = path.join(OUT, `bundle-${++n}-${label}.zip`);
+  await dl.saveAs(p);
+  const b = inspect(p);
+  b.file = dl.suggestedFilename();
+  step(`export ${n} (${label}): ${b.file}`);
+  return b;
+}
+const sameExceptExport = (a, b) => {
+  const strip = m => { const c = structuredClone(m); delete c.exportedAt; return JSON.stringify(c); };
+  return strip(a.manifest) === strip(b.manifest);
+};
+const img = (b, k) => b.sha[`views/${k}.jpg`];
+const meas = (b) => b.manifest.views.front.measurements;
+
+// bundle content sanity on the first export
+const A = await exportZip('first');
+const M = A.manifest, V = M.views;
+assert(A.root === M.scanId && /^FC-/.test(M.scanId), 'zip folder is the scan ID');
+assert(/^cr-[0-9a-f]{24}$/.test(M.captureRevision), 'manifest has a capture revision ' + M.captureRevision);
+assert(A.file === `${M.scanId}_${M.captureRevision}.zip`, 'file name carries scan ID and revision');
+assert(A.readme.includes(M.scanId) && A.readme.includes(M.captureRevision), 'README names both IDs');
+assert(['front', 'leftTemple', 'top', 'angled'].every(k => V[k].scanId === M.scanId && V[k].captureRevision === M.captureRevision), 'every view record names both IDs');
+assert(V.front.status === 'accepted' && V.front.scale.status === 'scaled' && V.front.captureMode === 'auto', 'front scaled, auto captured');
+assert(V.rightTemple.status === 'missing' && !A.names.some(x => x.includes('rightTemple')), 'right temple missing, no file, not mirrored');
+assert(V.top.scale.status === 'unscaled' && V.angled.scale.status === 'unscaled', 'top and angled unscaled');
+assert(['front', 'leftTemple', 'top', 'angled'].every(k => V[k].imageSha256 === img(A, k)), 'recorded image hashes match the zipped photos');
+const tol = v => Math.max(0.8, 0.015 * v);
+for (const [k, got, want] of [['overallWidth', meas(A).overallWidth, truth.overallWidth], ['overallHeight', meas(A).overallHeight, truth.overallHeight],
+  ['lens A img left', meas(A).lensImageLeft.boxWidthA, truth.lensImageLeft.A], ['lens B img left', meas(A).lensImageLeft.boxHeightB, truth.lensImageLeft.B],
+  ['lens A img right', meas(A).lensImageRight.boxWidthA, truth.lensImageRight.A], ['DBL', meas(A).bridgeDBL, truth.bridgeDBL]]) {
+  const err = got.valueMm - want;
+  assert(Math.abs(err) <= tol(want) && Math.abs(err) <= got.u95Mm, `front from live video ${k}: truth ${want.toFixed(2)} got ${got.valueMm.toFixed(2)} ±${got.u95Mm.toFixed(2)}`);
+}
+const R0 = M.captureRevision;
+assert((await page.locator('#sum-rev').textContent()) === R0, 'overview shows the same revision');
+
+// CASE 1: same capture downloaded twice
+await page.waitForTimeout(1100);
+const B = await exportZip('same-again');
+assert(B.manifest.scanId === M.scanId && B.manifest.captureRevision === R0, 'CASE 1: second download keeps scan ID and revision');
+assert(B.manifest.exportedAt !== M.exportedAt, 'CASE 1: export time did change (' + M.exportedAt + ' -> ' + B.manifest.exportedAt + ')');
+assert(sameExceptExport(A, B) && JSON.stringify(A.sha['views/front.jpg']) === JSON.stringify(B.sha['views/front.jpg']), 'CASE 1: manifest identical apart from exportedAt');
+
+// CASE 2: rejected retake keeps the original photo
 await page.click('#sum-list li[data-key="front"] button');
 await visible('s-capture');
 await upload('front_rect_finger.jpg');
-assert((await status()) === 'Retake needed', 'finger on frame: retake requested');
+assert((await status()) === 'Retake needed', 'CASE 2: finger on frame, retake rejected');
 await shot('10-front-retake-finger');
 await page.click('#rev-actions >> text=Keep the previous photo');
-await visible('s-summary');
+const C = await exportZip('after-rejected-retake');
+assert(C.manifest.captureRevision === R0 && C.manifest.scanId === M.scanId, 'CASE 2: revision unchanged after rejected retake');
+assert(img(C, 'front') === img(A, 'front') && sameExceptExport(A, C), 'CASE 2: original front photo and manifest unchanged');
+assert(C.manifest.revisionHistory.length === M.revisionHistory.length, 'CASE 2: no new history entry (' + M.revisionHistory.length + ' entries, one per step of the first pass)');
 
-async function exportZip(name) {
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-export')]);
-  const p = path.join(OUT, name);
-  await dl.saveAs(p);
-  return p;
+// CASE 3a: accept a replacement photo
+await page.click('#sum-list li[data-key="leftTemple"] button');
+await visible('s-capture');
+await upload('temple_left_thick_tort.jpg');
+assert((await status()) === 'Looks good', 'CASE 3a: replacement temple passes checks');
+await page.click('#rev-actions >> text=Use this photo');
+const D = await exportZip('replaced-temple');
+const R1 = D.manifest.captureRevision;
+assert(D.manifest.scanId === M.scanId && R1 !== R0, 'CASE 3a: same scan ID, new revision ' + R1);
+assert(img(D, 'leftTemple') !== img(A, 'leftTemple') && img(D, 'front') === img(A, 'front'), 'CASE 3a: only the temple photo changed');
+const h3a = D.manifest.revisionHistory.at(-1);
+assert(h3a.captureRevision === R1 && h3a.changes.includes('leftTemple photo replaced'), 'CASE 3a: history says ' + h3a.changes.join('; '));
+
+// CASE 3b: change the calibration
+await page.click('#btn-recal');
+await visible('s-print');
+await shot('12-recalibrate');
+await page.fill('#print-mm', '98');
+await page.click('#btn-print-other');
+const E = await exportZip('recalibrated');
+const R2 = E.manifest.captureRevision;
+assert(E.manifest.scanId === M.scanId && R2 !== R1 && R2 !== R0, 'CASE 3b: same scan ID, new revision ' + R2);
+assert(['front', 'leftTemple', 'top', 'angled'].every(k => img(E, k) === img(D, k)), 'CASE 3b: no photo changed');
+assert(E.manifest.print.measuredMm === 98 && E.manifest.views.front.scale.printCorrection === 0.98, 'CASE 3b: new calibration recorded and applied');
+for (const k of ['overallWidth', 'overallHeight', 'bridgeDBL']) {
+  const r = meas(E)[k].valueMm / meas(D)[k].valueMm;
+  assert(Math.abs(r - 0.98) < 0.0015, `CASE 3b: front ${k} re-measured ${meas(D)[k].valueMm} -> ${meas(E)[k].valueMm} (x${r.toFixed(4)})`);
 }
-const zip1 = await exportZip('bundle-1.zip');
-await shot('11-exported');
+assert(E.manifest.revisionHistory.at(-1).changes[0].startsWith('calibration changed'), 'CASE 3b: history says ' + E.manifest.revisionHistory.at(-1).changes[0]);
 
-// Second export: retake left temple with no usable reference and keep it unscaled explicitly
+// extra: entering the same calibration again is not a change
+await page.click('#btn-recal');
+await visible('s-print');
+await page.fill('#print-mm', '98');
+await page.click('#btn-print-other');
+const F = await exportZip('same-calibration-again');
+assert(F.manifest.captureRevision === R2 && F.manifest.revisionHistory.length === E.manifest.revisionHistory.length, 'same calibration entered again: revision unchanged');
+
+// extra: replacement kept explicitly unscaled is also a new revision
 await page.click('#sum-list li[data-key="leftTemple"] button');
 await visible('s-capture');
 await upload('temple_left_twomarkers.jpg');
 await page.click('#rev-actions >> text=Keep this view unscaled');
-await visible('s-summary');
-const zip2 = await exportZip('bundle-2.zip');
-
-// reload survives: accepted views persist on device
-await page.reload();
-await page.waitForSelector('body[data-ready="1"]');
-step('after reload, scans persisted: ' + (await page.evaluate(async () => (await (await import('./src/store.js')).allScans()).length)));
+const G = await exportZip('kept-unscaled');
+const lt = G.manifest.views.leftTemple;
+assert(G.manifest.captureRevision !== R2 && lt.scale.status === 'unscaled' && lt.userDecisions[0].startsWith('kept unscaled'), 'kept unscaled replacement: new revision, reason recorded');
+assert(img(G, 'front') === img(A, 'front'), 'front photo still the original from the first export');
 
 await browser.close(); server.close();
 fs.writeFileSync(path.join(OUT, 'e2e-log.json'), JSON.stringify({ log, errors }, null, 1));
-console.log(execFileSync('python3', [path.join(HERE, 'check_bundle.py'), zip1, zip2, y4m + '.json'], { encoding: 'utf8' }));
 if (errors.length) { console.error('page errors:', errors); process.exit(1); }
+console.log('\nALL E2E CHECKS PASSED');

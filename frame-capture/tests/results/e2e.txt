@@ -1,6 +1,7 @@
 End to end run (node e2e.mjs), Chromium emulating a Pixel 7, fake camera fed by a synthetic video.
+Page errors: 0
 
-front auto-captured after 2.9 s (live camera, stability trigger)
+front auto-captured after 2.9 s
 ok: front came from auto capture
 ok: front accepted by checks
 ok: one instruction at a time: now left temple
@@ -9,25 +10,53 @@ ok: reason given: blurry
 ok: blurry photo cannot be accepted
 ok: two markers: scale decision offered
 ok: good temple accepted
-ok: now right temple (skipped, recorded missing)
+ok: now right temple
 ok: now top
 ok: motion-blurred top: retake requested
 ok: top stays unscaled
-ok: finger on frame: retake requested, previous front kept
-after reload, scans persisted on device
+export 1 (first): FC-20261207-233041-V5SU_cr-ce2c257faef53861e780feb0.zip
+ok: zip folder is the scan ID
+ok: manifest has a capture revision cr-ce2c257faef53861e780feb0
+ok: file name carries scan ID and revision
+ok: README names both IDs
+ok: every view record names both IDs
+ok: front scaled, auto captured
+ok: right temple missing, no file, not mirrored
+ok: top and angled unscaled
+ok: recorded image hashes match the zipped photos
+ok: front from live video overallWidth: truth 136.00 got 136.26 ±3.66
+ok: front from live video overallHeight: truth 54.00 got 54.19 ±1.48
+ok: front from live video lens A img left: truth 48.00 got 48.21 ±1.32
+ok: front from live video lens B img left: truth 46.00 got 46.11 ±1.27
+ok: front from live video lens A img right: truth 48.00 got 48.24 ±1.33
+ok: front from live video DBL: truth 20.00 got 19.78 ±0.61
+ok: overview shows the same revision
+export 2 (same-again): FC-20261207-233041-V5SU_cr-ce2c257faef53861e780feb0.zip
+ok: CASE 1: second download keeps scan ID and revision
+ok: CASE 1: export time did change (2026-12-07T23:30:48.595Z -> 2026-12-07T23:30:49.796Z)
+ok: CASE 1: manifest identical apart from exportedAt
+ok: CASE 2: finger on frame, retake rejected
+export 3 (after-rejected-retake): FC-20261207-233041-V5SU_cr-ce2c257faef53861e780feb0.zip
+ok: CASE 2: revision unchanged after rejected retake
+ok: CASE 2: original front photo and manifest unchanged
+ok: CASE 2: no new history entry (6 entries, one per step of the first pass)
+ok: CASE 3a: replacement temple passes checks
+export 4 (replaced-temple): FC-20261207-233041-V5SU_cr-97a3f11eae83e09244b6dd7d.zip
+ok: CASE 3a: same scan ID, new revision cr-97a3f11eae83e09244b6dd7d
+ok: CASE 3a: only the temple photo changed
+ok: CASE 3a: history says leftTemple photo replaced
+export 5 (recalibrated): FC-20261207-233041-V5SU_cr-eb6eb3fcfb7acde84094f54e.zip
+ok: CASE 3b: same scan ID, new revision cr-eb6eb3fcfb7acde84094f54e
+ok: CASE 3b: no photo changed
+ok: CASE 3b: new calibration recorded and applied
+ok: CASE 3b: front overallWidth re-measured 136.26 -> 133.53 (x0.9800)
+ok: CASE 3b: front overallHeight re-measured 54.19 -> 53.1 (x0.9799)
+ok: CASE 3b: front bridgeDBL re-measured 19.78 -> 19.39 (x0.9803)
+ok: CASE 3b: history says calibration changed (100 -> 98 mm on the 100 mm line)
+export 6 (same-calibration-again): FC-20261207-233041-V5SU_cr-eb6eb3fcfb7acde84094f54e.zip
+ok: same calibration entered again: revision unchanged
+export 7 (kept-unscaled): FC-20261207-233041-V5SU_cr-b5e537333d6305dd9773e5a6.zip
+ok: kept unscaled replacement: new revision, reason recorded
+ok: front photo still the original from the first export
 
-Bundle checks (check_bundle.py)
-  front from live video: overallWidth       truth  136.00 got  136.30 ±3.66 err +0.30 ok
-  front from live video: overallHeight      truth   54.00 got   54.20 ±1.48 err +0.20 ok
-  front from live video: lens A (img left)  truth   48.00 got   48.23 ±1.33 err +0.23 ok
-  front from live video: lens B (img left)  truth   46.00 got   46.11 ±1.27 err +0.11 ok
-  front from live video: lens A (img right) truth   48.00 got   48.25 ±1.33 err +0.25 ok
-  front from live video: DBL                truth   20.00 got   19.80 ±0.61 err -0.20 ok
-  right temple: status missing, no file in the zip, nothing mirrored
-  bundle 2: left temple kept unscaled explicitly, reason recorded
-  bundle 2: front image identical to bundle 1 (sha256 match)
-ALL BUNDLE CHECKS PASSED
-
-LAN access check
-  https on LAN address with self-signed cert accepted: secure context, live camera, auto capture fired
-  plain http on LAN address: not a secure context, camera app fallback shown, upload analysed, zip download worked
+ALL E2E CHECKS PASSED
