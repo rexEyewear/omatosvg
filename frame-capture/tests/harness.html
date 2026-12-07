@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>analyzer harness</title>
+<script type="module">
+import { analyze } from '../src/analyze.js';
+import { VIEW_BY_KEY } from '../src/views.js';
+import { CONFIG } from '../src/config.js';
+const layout = await (await fetch('../src/layout.json')).json();
+window.runFixture = async (url, viewKey, opts = {}) => {
+  const blob = await (await fetch(url)).blob();
+  const bmp = await createImageBitmap(blob);
+  const k = Math.min(1, CONFIG.analysisLongSide / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  const c = new OffscreenCanvas(w, h); const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, w, h);
+  const t0 = performance.now();
+  const r = analyze(g.getImageData(0, 0, w, h), VIEW_BY_KEY[viewKey], layout, { origWidth: bmp.width, origHeight: bmp.height, printVerified: true, ...opts });
+  r.ms = Math.round(performance.now() - t0);
+  delete r.view;
+  return r;
+};
+window.ready = true;
+</script>
