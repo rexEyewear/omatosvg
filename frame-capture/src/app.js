@@ -127,8 +127,8 @@ $('btn-shutter').onclick = async () => {
 
 async function startCamera() {
   stopCamera();
-  const nocam = (msg) => { $('nocam').hidden = false; $('nocam-msg').textContent = msg; $('hint').textContent = 'Use Camera app'; $('ring').hidden = true; };
-  $('nocam').hidden = true;
+  const nocam = (msg) => { $('nocam').hidden = false; $('auto-on').parentElement.hidden = true; $('nocam-msg').textContent = msg; $('hint').textContent = 'Use Camera app'; $('ring').hidden = true; };
+  $('nocam').hidden = true; $('auto-on').parentElement.hidden = false;
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
     return nocam('Live camera needs a secure (https) page. You can still take each photo with your camera app.');
   }

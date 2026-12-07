@@ -1,7 +1,7 @@
 {
  "suite": "dev",
  "configSha256": "549bd11768968d23ddb301df56487ab72c5334637c49e3cd1787ee4e871c961c",
- "ranAt": "2026-12-07T23:03:55.503Z",
+ "ranAt": "2026-12-07T23:13:02.777Z",
  "total": 30,
  "failed": 0,
  "rows": [
@@ -13,7 +13,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.56,
-   "ms": 598,
+   "ms": 485,
    "checks": [
     "ok   overallWidth truth 136.00 got 136.25 ±3.90 err +0.25",
     "ok   overallHeight truth 54.00 got 54.11 ±1.56 err +0.11",
@@ -47,7 +47,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.57,
-   "ms": 452,
+   "ms": 492,
    "checks": [
     "ok   overallWidth truth 120.20 got 120.44 ±3.36 err +0.24",
     "ok   overallHeight truth 45.20 got 45.30 ±1.28 err +0.10",
@@ -81,7 +81,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.514,
-   "ms": 523,
+   "ms": 528,
    "checks": [
     "ok   overallWidth truth 151.00 got 151.18 ±4.32 err +0.18",
     "ok   overallHeight truth 50.00 got 50.23 ±1.45 err +0.23",
@@ -149,7 +149,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.534,
-   "ms": 464,
+   "ms": 472,
    "checks": [
     "ok   overallWidth truth 143.00 got 143.20 ±3.75 err +0.20",
     "ok   overallHeight truth 49.00 got 49.13 ±1.31 err +0.13",
@@ -183,7 +183,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.532,
-   "ms": 363,
+   "ms": 295,
    "checks": [
     "ok   overallWidth truth 153.00 got 153.17 ±4.35 err +0.17",
     "ok   overallHeight truth 55.00 got 55.21 ±1.58 err +0.21",
@@ -217,7 +217,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.513,
-   "ms": 441,
+   "ms": 426,
    "checks": [
     "ok   overallWidth truth 140.00 got 140.09 ±4.01 err +0.09",
     "ok   overallHeight truth 52.00 got 52.05 ±1.50 err +0.05",
@@ -251,7 +251,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.542,
-   "ms": 574,
+   "ms": 510,
    "checks": [
     "ok   overallWidth truth 142.00 got 142.23 ±3.78 err +0.23",
     "ok   overallHeight truth 46.00 got 46.17 ±1.25 err +0.17",
@@ -285,7 +285,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.381,
-   "ms": 302,
+   "ms": 373,
    "checks": [
     "ok   overallWidth truth 140.00 got 140.00 ±3.55 err +0.00",
     "ok   overallHeight truth 55.00 got 55.21 ±1.42 err +0.21",
@@ -321,7 +321,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.135,
-   "ms": 326,
+   "ms": 334,
    "checks": [],
    "markers": [
     1,
@@ -349,7 +349,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.086,
-   "ms": 473,
+   "ms": 514,
    "checks": [],
    "markers": [
     1,
@@ -378,7 +378,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.573,
-   "ms": 193,
+   "ms": 223,
    "checks": [],
    "markers": [
     1,
@@ -406,7 +406,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.451,
-   "ms": 325,
+   "ms": 371,
    "checks": [],
    "markers": [
     1,
@@ -434,7 +434,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.544,
-   "ms": 383,
+   "ms": 464,
    "checks": [],
    "markers": [
     1,
@@ -462,7 +462,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.503,
-   "ms": 364,
+   "ms": 328,
    "checks": [],
    "markers": [
     1,
@@ -490,7 +490,7 @@
    ],
    "scale": "unscaled",
    "sharp": 0.532,
-   "ms": 487,
+   "ms": 383,
    "checks": [],
    "markers": [],
    "scaleInfo": "Reference not usable: found 0 of the 2 reference markers needed"
@@ -505,7 +505,7 @@
    ],
    "scale": "unscaled",
    "sharp": 0.563,
-   "ms": 489,
+   "ms": 363,
    "checks": [],
    "markers": [
     2
@@ -522,7 +522,7 @@
    ],
    "scale": "unscaled",
    "sharp": 0.505,
-   "ms": 494,
+   "ms": 376,
    "checks": [],
    "markers": [
     2,
@@ -538,7 +538,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.569,
-   "ms": 619,
+   "ms": 448,
    "checks": [
     "documented limitation: analyzer ACCEPTED (not detected)"
    ],
@@ -566,7 +566,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.5,
-   "ms": 295,
+   "ms": 259,
    "checks": [
     "ok   overallLength truth 155.90 got 155.91 ±2.94 err +0.01"
    ],
@@ -595,7 +595,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.508,
-   "ms": 340,
+   "ms": 281,
    "checks": [
     "ok   overallLength truth 165.42 got 165.53 ±3.10 err +0.11"
    ],
@@ -624,7 +624,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.501,
-   "ms": 383,
+   "ms": 248,
    "checks": [
     "ok   overallLength truth 147.81 got 147.92 ±2.77 err +0.11"
    ],
@@ -655,7 +655,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.133,
-   "ms": 267,
+   "ms": 221,
    "checks": [],
    "markers": [
     4,
@@ -685,7 +685,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.451,
-   "ms": 223,
+   "ms": 202,
    "checks": [],
    "markers": [
     4,
@@ -715,7 +715,7 @@
    ],
    "scale": "unscaled",
    "sharp": 0.494,
-   "ms": 287,
+   "ms": 118,
    "checks": [],
    "markers": [
     4,
@@ -733,7 +733,7 @@
    ],
    "scale": "unscaled",
    "sharp": 0.506,
-   "ms": 209,
+   "ms": 232,
    "checks": [],
    "markers": [
     4,
@@ -749,7 +749,7 @@
    "codes": [],
    "scale": "unscaled",
    "sharp": 0.499,
-   "ms": 267,
+   "ms": 263,
    "checks": [],
    "markers": [],
    "scaleInfo": "No reference can be placed in the plane of the top bar, so this view is kept unscaled on purpose."
@@ -765,7 +765,7 @@
    ],
    "scale": "unscaled",
    "sharp": 0.086,
-   "ms": 143,
+   "ms": 170,
    "checks": [],
    "markers": [],
    "scaleInfo": "No reference can be placed in the plane of the top bar, so this view is kept unscaled on purpose."
@@ -778,7 +778,7 @@
    "codes": [],
    "scale": "unscaled",
    "sharp": 0.503,
-   "ms": 177,
+   "ms": 192,
    "checks": [],
    "markers": [],
    "scaleInfo": "Oblique view: the frame spans many depths, so no single reference plane is valid. Kept unscaled on purpose."
@@ -793,7 +793,7 @@
    ],
    "scale": "unscaled",
    "sharp": 0.133,
-   "ms": 163,
+   "ms": 179,
    "checks": [],
    "markers": [],
    "scaleInfo": "Oblique view: the frame spans many depths, so no single reference plane is valid. Kept unscaled on purpose."

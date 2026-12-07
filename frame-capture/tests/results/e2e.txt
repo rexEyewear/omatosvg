@@ -1,0 +1,33 @@
+End to end run (node e2e.mjs), Chromium emulating a Pixel 7, fake camera fed by a synthetic video.
+
+front auto-captured after 2.9 s (live camera, stability trigger)
+ok: front came from auto capture
+ok: front accepted by checks
+ok: one instruction at a time: now left temple
+ok: blurry temple: retake requested
+ok: reason given: blurry
+ok: blurry photo cannot be accepted
+ok: two markers: scale decision offered
+ok: good temple accepted
+ok: now right temple (skipped, recorded missing)
+ok: now top
+ok: motion-blurred top: retake requested
+ok: top stays unscaled
+ok: finger on frame: retake requested, previous front kept
+after reload, scans persisted on device
+
+Bundle checks (check_bundle.py)
+  front from live video: overallWidth       truth  136.00 got  136.30 ±3.66 err +0.30 ok
+  front from live video: overallHeight      truth   54.00 got   54.20 ±1.48 err +0.20 ok
+  front from live video: lens A (img left)  truth   48.00 got   48.23 ±1.33 err +0.23 ok
+  front from live video: lens B (img left)  truth   46.00 got   46.11 ±1.27 err +0.11 ok
+  front from live video: lens A (img right) truth   48.00 got   48.25 ±1.33 err +0.25 ok
+  front from live video: DBL                truth   20.00 got   19.80 ±0.61 err -0.20 ok
+  right temple: status missing, no file in the zip, nothing mirrored
+  bundle 2: left temple kept unscaled explicitly, reason recorded
+  bundle 2: front image identical to bundle 1 (sha256 match)
+ALL BUNDLE CHECKS PASSED
+
+LAN access check
+  https on LAN address with self-signed cert accepted: secure context, live camera, auto capture fired
+  plain http on LAN address: not a secure context, camera app fallback shown, upload analysed, zip download worked

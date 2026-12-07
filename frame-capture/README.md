@@ -1,0 +1,127 @@
+# Frame capture prototype
+
+A phone web app that walks someone through photographing an eyewear frame from five views, checks each photo on the device, and exports one local bundle per scan for the Studio import (built separately). Capture and handoff only. Nothing here touches Studio, and no image is sent anywhere: the photos are analysed in the phone's browser, stored in its IndexedDB, and leave the phone only when the user exports the zip.
+
+## Open it on a phone
+
+You need a computer and a phone on the same Wi-Fi.
+
+1. On the computer: `cd frame-capture && python3 serve.py`
+2. It prints an address such as `https://192.168.1.23:8443/`. Type that into the phone's browser.
+3. The certificate is self-signed, so the phone warns once. iPhone Safari: Show Details, then "visit this website", then Visit Website. Android Chrome: Advanced, then Proceed.
+4. Allow camera access when asked.
+5. Print the reference from the same address plus `print.html` (any printer, 100% / Actual size).
+
+`python3 serve.py --http` also works and needs no certificate, but browsers block the live camera on plain HTTP, so auto capture is off and each step uses the phone's own camera app instead.
+
+HTTPS needs the `openssl` command, which macOS and Linux already have. The certificate lands in `frame-capture/.certs/` (ignored by git) and lasts 30 days.
+
+## The flow
+
+1. **Print check.** The user measures the 100 mm check line on the printout. A wrong printer scale becomes a correction factor; skipping is allowed but widens every scaled uncertainty and is written into the bundle.
+2. **Five views, one instruction at a time:** front, left temple, right temple, top, angled. Each step shows a single instruction, the live camera, and one hint at a time ("Move closer", "Hold still", "Show at least 2 strip markers").
+3. **Auto capture** fires when the preview has been steady for 0.8 s (frame to frame difference) and the quick checks pass. The shutter button is always there as a manual fallback, and "Camera app" uses the phone's native camera.
+4. **Review.** Every capture is fully analysed. Defects it can detect block acceptance with a plain reason and a Retake button. A missing or unreliable scale reference never blocks the photo: the user chooses to retake with the reference or keep the view explicitly unscaled.
+5. **Overview.** Accepted views stay put. Retaking one view never touches the others, and a failed retake can fall back to the previous good photo. A view can be skipped; it is recorded as missing, never mirrored from the other side.
+6. **Export** writes `<scanId>.zip`.
+
+### Which views are scaled
+
+| View | Reference | Why |
+|---|---|---|
+| Front | Fold up stand strip, 3 markers | The frame rests on the strip, so the strip face is within a few mm of the frame front |
+| Left / right temple | Flat mat, 4 corner markers | The open temple lies flat on the paper |
+| Top | none, unscaled on purpose | No reference can sit at the height of the top bar |
+| Angled | none, unscaled on purpose | The frame spans many depths; one plane cannot scale it |
+
+Scale comes from a homography fitted to every visible marker corner (8 to 16 points), so phone tilt within the reference plane is corrected rather than ignored.
+
+## What the checks can detect
+
+| Check | How | Blocks? |
+|---|---|---|
+| Too dark / blown out | mean luma, share of clipped pixels | yes |
+| No frame / too small | dark silhouette after lighting normalisation; span under 30% of the image | yes |
+| Clipped | frame pixels on the image border | yes |
+| Obstruction from outside | any non paper region (dark or off colour, e.g. skin) joining the frame to the image edge | yes |
+| Blur and motion blur | edge sharpness = max gradient / local contrast, worst of 4 edge directions (catches one directional motion blur) | yes |
+| Front lens openings | two enclosed openings must be visible | yes |
+| Scale reference missing / too oblique | marker count; fit residual; scale ratio across the reference | asks: retake or keep unscaled |
+
+**It cannot detect:** a dark object lying on the frame fully inside the picture (it merges with the rim; included as a documented test case), a frame that is not in the reference plane (stated as an assumption, never verified), wrong view content (it does not know a temple from a front), reflections inside the lens openings, and clear or very light frames, which do not separate from white paper.
+
+## Bundle format (the handoff contract)
+
+```
+FC-20261207-153012-7K3Q/
+  manifest.json          everything below, plus print check, reference layout, analyzer settings
+  README.txt             human summary
+  views/front.jpg        accepted photo, re-encoded (EXIF and location stripped)
+  views/front.json       per view record
+  views/leftTemple.jpg|json
+  views/top.jpg|json
+  views/angled.jpg|json
+```
+
+`manifest.json` has `schema: "frame-capture-bundle/1"`, `scanId`, `print` (`verified`, `measuredMm`, `correction`), `reference` (marker layout in mm), `analyzerConfig`, `viewOrder`, `uncertaintyNotes` and `views`. Each view is either
+
+* `status: "accepted"` with `file`, `captureMode` (`auto`, `manual`, `camera-app`), `attempts`, `image` sizes, `scale`, `measurements`, `checks`, `markersAnalysisPx`, `userDecisions`; or
+* `status: "missing"` with `reason` and a note that nothing was mirrored or inferred.
+
+`scale` is either `{status: "scaled", method, markersUsed, pxPerMmAtFrame, homographyMmToAnalysisPx, analysisToOriginalScale, reprojectionRmsPx, tiltRatio, estimatedCameraDistanceMm, printCorrection, printVerified, relativeSigma, planeAssumption}` or `{status: "unscaled", reason}`. The homography maps reference mm to analysis pixels; multiply by `analysisToOriginalScale` for the stored JPEG.
+
+Measurements are estimates with `valueMm` and `u95Mm` (an approximate 95% band combining marker fit, the plane assumption, the print check and edge localisation). Front: overall width and height, boxing A and B per lens, DBL. Image left is the wearer's right lens and is labelled that way. Temples: the longest straight line across the silhouette (tip to the raised front), which is not the length along the curve. Unscaled views carry pixel values only, marked "do not convert to mm".
+
+## Tests
+
+All tests use synthetic images with known geometry: each scene is drawn in mm in the reference plane, then projected through a camera homography with tilt, roll, lighting gradient, vignetting, sensor noise and JPEG compression. Ground truth comes from the drawn geometry, never from the analyzer.
+
+```
+cd frame-capture/tests
+python3 gen_fixtures.py dev                 # 30 dev fixtures
+node run-fixtures.mjs dev                   # analyzer in a phone sized Chromium
+python3 gen_fixtures.py y4m /tmp/cam.y4m    # fake camera video
+node e2e.mjs /tmp/cam.y4m /tmp/e2e          # full phone flow + bundle checks
+node check-print.mjs /tmp                   # printable reference decodes at true size
+python3 gen_fixtures.py holdout && node run-fixtures.mjs holdout
+```
+
+Needs Python 3 with numpy and Pillow, Node 18+, and Playwright with Chromium.
+
+### Results
+
+* **Dev, 30/30.** Round, rectangular and cat eye fronts in small, medium and large sizes, black, tortoise and navy, a thin metal style rim, an asymmetric frame (round left lens, rectangular right lens, different sizes), a strongly rolled and tilted shot, an asymmetric temple pair of different lengths. 66 measurements, worst error 0.27 mm, mean 0.17 mm, every one inside its own stated band. Every detectable defect (gaussian blur, motion blur, clipped front, clipped temple, finger on the front, hand on a temple, underexposure, frame too far away, motion blurred top, blurred angled) requested a retake with the right reason. Mild blur (sigma 1 px) was correctly accepted. Missing strip, single marker, two of four mat markers and an extremely oblique strip all left the photo acceptable but refused to invent a scale. The coin on the rim was not detected, as expected and documented.
+* **Holdout, 5/5, run once after freezing.** Aviator with a double bridge (an extra enclosed opening the dev set never had), asymmetric hexagonal lenses, a clipped aviator, a blurred hexagon, a thin temple. Worst error 0.27 mm.
+* **End to end:** see `tests/results/e2e.txt`. Auto capture from a live (fake) camera, retake flow, skipped temple recorded as missing with no file, explicit keep unscaled, the front photo byte identical across two exports after other views were retaken, persistence across reload.
+* **Printable reference:** PDF at A4 and Letter rasterised at 254 dpi measures exactly 184 x 250 mm across the mat markers and 162 mm across the strip; the detector decodes all 7 markers from the rendered page.
+
+### Not tuning to fixtures
+
+`src/config.js` holds one set of physical and image quality limits for every view, written before the first test run. It was never changed: the first dev run and the holdout run report the same sha256 (`549bd117…`), recorded in `tests/config.lock`, and `run-fixtures.mjs` refuses the holdout run if the file changes. The two dev failures on the first run were fixture bugs (a bridge that did not touch its rims, and a "clipped" temple that was not actually clipped), fixed in the generator, not the analyzer.
+
+## Needs real world testing
+
+* Real phones: iOS Safari and Android Chrome camera resolution, autofocus hunting, how video frames compare with full photos, and whether the auto capture stability threshold feels right in a hand.
+* Real frames: glossy acetate reflections, transparent and light coloured frames, thin metal and rimless frames (rimless has no closed outline at all), nose pads, demo lenses with logos or glare.
+* Real printers and paper: curl, toner gain, strip stability when folded and taped to a book.
+* The front plane assumption: how far real frame fronts sit behind the strip face, and frame wrap (curvature) versus a flat reference.
+* The temple view: the raised front near the hinge projects outward with perspective, which lengthens the straight line measurement by an amount that depends on camera height.
+* Real backgrounds: shadows, textured tables, patterned walls; the analyzer expects plain light paper or wall.
+* Thresholds: blur (0.20) and the 4 mm plane offset are reasoned estimates; real captures should calibrate them, once, globally.
+* Studio import: the bundle schema is a proposal for that team to confirm.
+
+## Files
+
+```
+index.html, styles.css   phone UI
+print.html               printable mat and stand strip, drawn from src/layout.json
+serve.py                 local HTTPS/HTTP server for testing on a phone
+src/app.js               flow, live camera loop, auto capture, review, export
+src/analyze.js           checks, marker detection, homography scale, measurements (pure, no DOM)
+src/geometry.js          homography fit, hull, line fit
+src/config.js            the single set of analyzer limits (frozen)
+src/views.js             the five steps and their instructions
+src/layout.json          marker codes and printed positions in mm
+src/store.js, zip.js     on device storage, zip writer
+tests/                   fixture generator, runners, results
+```
