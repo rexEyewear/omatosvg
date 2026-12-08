@@ -1,0 +1,802 @@
+{
+ "suite": "dev",
+ "configSha256": "549bd11768968d23ddb301df56487ab72c5334637c49e3cd1787ee4e871c961c",
+ "ranAt": "2026-12-08T00:39:41.095Z",
+ "total": 30,
+ "failed": 0,
+ "rows": [
+  {
+   "file": "front_round_m.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.56,
+   "ms": 493,
+   "checks": [
+    "ok   overallWidth truth 136.00 got 136.25 ±3.90 err +0.25",
+    "ok   overallHeight truth 54.00 got 54.11 ±1.56 err +0.11",
+    "ok   imageLeft A truth 48.00 got 48.15 ±1.40 err +0.15",
+    "ok   imageLeft B truth 46.00 got 46.13 ±1.34 err +0.13",
+    "ok   imageRight A truth 48.00 got 48.23 ±1.40 err +0.23",
+    "ok   imageRight B truth 46.00 got 46.12 ±1.34 err +0.12",
+    "ok   DBL truth 20.00 got 19.81 ±0.61 err -0.19"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.118,
+    "tilt": 1.039,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0139,
+     "print": 0.003,
+     "combined": 0.0143
+    }
+   }
+  },
+  {
+   "file": "front_round_thin_s.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.57,
+   "ms": 327,
+   "checks": [
+    "ok   overallWidth truth 120.20 got 120.44 ±3.36 err +0.24",
+    "ok   overallHeight truth 45.20 got 45.30 ±1.28 err +0.10",
+    "ok   imageLeft A truth 44.00 got 44.23 ±1.25 err +0.23",
+    "ok   imageLeft B truth 42.00 got 42.07 ±1.19 err +0.07",
+    "ok   imageRight A truth 44.00 got 44.21 ±1.25 err +0.21",
+    "ok   imageRight B truth 42.00 got 42.12 ±1.19 err +0.12",
+    "ok   DBL truth 21.00 got 20.78 ±0.62 err -0.22"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.148,
+    "tilt": 1.042,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0135,
+     "print": 0.003,
+     "combined": 0.0139
+    }
+   }
+  },
+  {
+   "file": "front_rect_l.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.514,
+   "ms": 420,
+   "checks": [
+    "ok   overallWidth truth 151.00 got 151.18 ±4.32 err +0.18",
+    "ok   overallHeight truth 50.00 got 50.23 ±1.45 err +0.23",
+    "ok   imageLeft A truth 56.00 got 56.23 ±1.62 err +0.23",
+    "ok   imageLeft B truth 40.00 got 40.22 ±1.17 err +0.22",
+    "ok   imageRight A truth 56.00 got 56.23 ±1.62 err +0.23",
+    "ok   imageRight B truth 40.00 got 40.22 ±1.17 err +0.22",
+    "ok   DBL truth 17.00 got 16.77 ±0.53 err -0.23"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.123,
+    "tilt": 1.041,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0139,
+     "print": 0.003,
+     "combined": 0.0143
+    }
+   }
+  },
+  {
+   "file": "front_rect_s.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.529,
+   "ms": 390,
+   "checks": [
+    "ok   overallWidth truth 129.00 got 129.23 ±3.39 err +0.23",
+    "ok   overallHeight truth 36.00 got 36.19 ±0.98 err +0.19",
+    "ok   imageLeft A truth 46.00 got 46.27 ±1.24 err +0.27",
+    "ok   imageLeft B truth 30.00 got 30.20 ±0.83 err +0.20",
+    "ok   imageRight A truth 46.00 got 46.20 ±1.23 err +0.20",
+    "ok   imageRight B truth 30.00 got 30.19 ±0.83 err +0.19",
+    "ok   DBL truth 19.00 got 18.75 ±0.55 err -0.25"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.108,
+    "tilt": 1.012,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0127,
+     "print": 0.003,
+     "combined": 0.0131
+    }
+   }
+  },
+  {
+   "file": "front_cateye_m.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.534,
+   "ms": 611,
+   "checks": [
+    "ok   overallWidth truth 143.00 got 143.20 ±3.75 err +0.20",
+    "ok   overallHeight truth 49.00 got 49.13 ±1.31 err +0.13",
+    "ok   imageLeft A truth 52.00 got 52.23 ±1.39 err +0.23",
+    "ok   imageLeft B truth 40.00 got 40.13 ±1.08 err +0.13",
+    "ok   imageRight A truth 52.00 got 52.20 ±1.39 err +0.20",
+    "ok   imageRight B truth 40.00 got 40.14 ±1.08 err +0.14",
+    "ok   DBL truth 18.00 got 17.77 ±0.53 err -0.23"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.076,
+    "tilt": 1.048,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0127,
+     "print": 0.003,
+     "combined": 0.0131
+    }
+   }
+  },
+  {
+   "file": "front_cateye_l.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.532,
+   "ms": 304,
+   "checks": [
+    "ok   overallWidth truth 153.00 got 153.17 ±4.35 err +0.17",
+    "ok   overallHeight truth 55.00 got 55.21 ±1.58 err +0.21",
+    "ok   imageLeft A truth 57.00 got 57.18 ±1.64 err +0.18",
+    "ok   imageLeft B truth 44.00 got 44.11 ±1.27 err +0.11",
+    "ok   imageRight A truth 57.00 got 57.17 ±1.64 err +0.17",
+    "ok   imageRight B truth 44.00 got 44.15 ±1.27 err +0.15",
+    "ok   DBL truth 16.00 got 15.78 ±0.50 err -0.22"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.15,
+    "tilt": 1.034,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0138,
+     "print": 0.003,
+     "combined": 0.0142
+    }
+   }
+  },
+  {
+   "file": "front_asym.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.513,
+   "ms": 368,
+   "checks": [
+    "ok   overallWidth truth 140.00 got 140.09 ±4.01 err +0.09",
+    "ok   overallHeight truth 52.00 got 52.05 ±1.50 err +0.05",
+    "ok   imageLeft A truth 48.00 got 48.19 ±1.39 err +0.19",
+    "ok   imageLeft B truth 44.00 got 44.11 ±1.28 err +0.11",
+    "ok   imageRight A truth 53.00 got 53.06 ±1.53 err +0.06",
+    "ok   imageRight B truth 37.00 got 37.11 ±1.08 err +0.11",
+    "ok   DBL truth 19.00 got 18.87 ±0.58 err -0.13"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.504,
+    "tilt": 1.026,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0139,
+     "print": 0.003,
+     "combined": 0.0143
+    }
+   }
+  },
+  {
+   "file": "front_rect_tilted.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.542,
+   "ms": 497,
+   "checks": [
+    "ok   overallWidth truth 142.00 got 142.23 ±3.78 err +0.23",
+    "ok   overallHeight truth 46.00 got 46.17 ±1.25 err +0.17",
+    "ok   imageLeft A truth 52.00 got 52.18 ±1.41 err +0.18",
+    "ok   imageLeft B truth 38.00 got 38.22 ±1.04 err +0.22",
+    "ok   imageRight A truth 52.00 got 52.23 ±1.41 err +0.23",
+    "ok   imageRight B truth 38.00 got 38.22 ±1.04 err +0.22",
+    "ok   DBL truth 18.00 got 17.82 ±0.53 err -0.18"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.054,
+    "tilt": 1.177,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0129,
+     "print": 0.003,
+     "combined": 0.0133
+    }
+   }
+  },
+  {
+   "file": "front_round_mildblur.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.381,
+   "ms": 290,
+   "checks": [
+    "ok   overallWidth truth 140.00 got 140.00 ±3.55 err +0.00",
+    "ok   overallHeight truth 55.00 got 55.21 ±1.42 err +0.21",
+    "ok   imageLeft A truth 50.00 got 50.14 ±1.29 err +0.14",
+    "ok   imageLeft B truth 47.00 got 47.09 ±1.22 err +0.09",
+    "ok   imageRight A truth 50.00 got 50.17 ±1.30 err +0.17",
+    "ok   imageRight B truth 47.00 got 47.09 ±1.22 err +0.09",
+    "ok   DBL truth 20.00 got 19.81 ±0.56 err -0.19"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.306,
+    "tilt": 1.013,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0123,
+     "print": 0.003,
+     "combined": 0.0127
+    }
+   }
+  },
+  {
+   "file": "front_cateye_blur.jpg",
+   "view": "front",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "blurry"
+   ],
+   "scale": "scaled",
+   "sharp": 0.135,
+   "ms": 312,
+   "checks": [],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.536,
+    "tilt": 1.018,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0141,
+     "print": 0.003,
+     "combined": 0.0144
+    }
+   }
+  },
+  {
+   "file": "front_rect_motion.jpg",
+   "view": "front",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "blurry"
+   ],
+   "scale": "scaled",
+   "sharp": 0.086,
+   "ms": 412,
+   "checks": [],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.807,
+    "tilt": 1.034,
+    "rel": {
+     "fit": 0.0016,
+     "plane": 0.0141,
+     "print": 0.003,
+     "combined": 0.0145
+    }
+   }
+  },
+  {
+   "file": "front_round_clipped.jpg",
+   "view": "front",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "clipped",
+    "lenses"
+   ],
+   "scale": "scaled",
+   "sharp": 0.573,
+   "ms": 177,
+   "checks": [],
+   "markers": [
+    1,
+    2
+   ],
+   "scaleInfo": {
+    "rms": 0.043,
+    "tilt": 1.005,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0135,
+     "print": 0.003,
+     "combined": 0.0138
+    }
+   }
+  },
+  {
+   "file": "front_rect_finger.jpg",
+   "view": "front",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "obstruction",
+    "lenses"
+   ],
+   "scale": "scaled",
+   "sharp": 0.451,
+   "ms": 372,
+   "checks": [],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.485,
+    "tilt": 1.023,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0132,
+     "print": 0.003,
+     "combined": 0.0135
+    }
+   }
+  },
+  {
+   "file": "front_round_dark.jpg",
+   "view": "front",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "too_dark"
+   ],
+   "scale": "scaled",
+   "sharp": 0.544,
+   "ms": 379,
+   "checks": [],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.075,
+    "tilt": 1.053,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0133,
+     "print": 0.003,
+     "combined": 0.0137
+    }
+   }
+  },
+  {
+   "file": "front_rect_far.jpg",
+   "view": "front",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "too_small"
+   ],
+   "scale": "scaled",
+   "sharp": 0.503,
+   "ms": 321,
+   "checks": [],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.515,
+    "tilt": 1.021,
+    "rel": {
+     "fit": 0.002,
+     "plane": 0.0071,
+     "print": 0.003,
+     "combined": 0.0079
+    }
+   }
+  },
+  {
+   "file": "front_cateye_nostrip.jpg",
+   "view": "front",
+   "expect": "scale_decision",
+   "pass": true,
+   "codes": [
+    "scale_missing"
+   ],
+   "scale": "unscaled",
+   "sharp": 0.532,
+   "ms": 318,
+   "checks": [],
+   "markers": [],
+   "scaleInfo": "Reference not usable: found 0 of the 2 reference markers needed"
+  },
+  {
+   "file": "front_round_onemarker.jpg",
+   "view": "front",
+   "expect": "scale_decision",
+   "pass": true,
+   "codes": [
+    "scale_missing"
+   ],
+   "scale": "unscaled",
+   "sharp": 0.563,
+   "ms": 410,
+   "checks": [],
+   "markers": [
+    2
+   ],
+   "scaleInfo": "Reference not usable: found 1 of the 2 reference markers needed"
+  },
+  {
+   "file": "front_rect_oblique.jpg",
+   "view": "front",
+   "expect": "scale_decision",
+   "pass": true,
+   "codes": [
+    "scale_unreliable"
+   ],
+   "scale": "unscaled",
+   "sharp": 0.505,
+   "ms": 456,
+   "checks": [],
+   "markers": [
+    2,
+    3
+   ],
+   "scaleInfo": "Reference too oblique or inconsistent (fit 0.30 px, tilt ratio 1.66)"
+  },
+  {
+   "file": "front_round_coin.jpg",
+   "view": "front",
+   "expect": "undetectable",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.569,
+   "ms": 506,
+   "checks": [
+    "documented limitation: analyzer ACCEPTED (not detected)"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.077,
+    "tilt": 1.008,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0128,
+     "print": 0.003,
+     "combined": 0.0131
+    }
+   }
+  },
+  {
+   "file": "temple_left_ok.jpg",
+   "view": "leftTemple",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.5,
+   "ms": 247,
+   "checks": [
+    "ok   overallLength truth 155.90 got 155.91 ±2.94 err +0.01"
+   ],
+   "markers": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "scaleInfo": {
+    "rms": 0.074,
+    "tilt": 1.139,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0088,
+     "print": 0.003,
+     "combined": 0.0094
+    }
+   }
+  },
+  {
+   "file": "temple_right_ok.jpg",
+   "view": "rightTemple",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.508,
+   "ms": 390,
+   "checks": [
+    "ok   overallLength truth 165.42 got 165.53 ±3.10 err +0.11"
+   ],
+   "markers": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "scaleInfo": {
+    "rms": 0.231,
+    "tilt": 1.14,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0088,
+     "print": 0.003,
+     "combined": 0.0093
+    }
+   }
+  },
+  {
+   "file": "temple_left_thick_tort.jpg",
+   "view": "leftTemple",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.501,
+   "ms": 317,
+   "checks": [
+    "ok   overallLength truth 147.81 got 147.92 ±2.77 err +0.11"
+   ],
+   "markers": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "scaleInfo": {
+    "rms": 0.22,
+    "tilt": 1.135,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0088,
+     "print": 0.003,
+     "combined": 0.0093
+    }
+   }
+  },
+  {
+   "file": "temple_left_blur.jpg",
+   "view": "leftTemple",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "blurry"
+   ],
+   "scale": "scaled",
+   "sharp": 0.133,
+   "ms": 320,
+   "checks": [],
+   "markers": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "scaleInfo": {
+    "rms": 0.339,
+    "tilt": 1.124,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0089,
+     "print": 0.003,
+     "combined": 0.0094
+    }
+   }
+  },
+  {
+   "file": "temple_right_hand.jpg",
+   "view": "rightTemple",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "too_small",
+    "obstruction"
+   ],
+   "scale": "scaled",
+   "sharp": 0.451,
+   "ms": 272,
+   "checks": [],
+   "markers": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "scaleInfo": {
+    "rms": 0.102,
+    "tilt": 1.076,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0084,
+     "print": 0.003,
+     "combined": 0.009
+    }
+   }
+  },
+  {
+   "file": "temple_right_clipped.jpg",
+   "view": "rightTemple",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "clipped",
+    "scale_missing"
+   ],
+   "scale": "unscaled",
+   "sharp": 0.494,
+   "ms": 120,
+   "checks": [],
+   "markers": [
+    4,
+    5
+   ],
+   "scaleInfo": "Reference not usable: found 2 of the 3 reference markers needed"
+  },
+  {
+   "file": "temple_left_twomarkers.jpg",
+   "view": "leftTemple",
+   "expect": "scale_decision",
+   "pass": true,
+   "codes": [
+    "scale_missing"
+   ],
+   "scale": "unscaled",
+   "sharp": 0.506,
+   "ms": 380,
+   "checks": [],
+   "markers": [
+    4,
+    5
+   ],
+   "scaleInfo": "Reference not usable: found 2 of the 3 reference markers needed"
+  },
+  {
+   "file": "top_ok.jpg",
+   "view": "top",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "unscaled",
+   "sharp": 0.499,
+   "ms": 266,
+   "checks": [],
+   "markers": [],
+   "scaleInfo": "No reference can be placed in the plane of the top bar, so this view is kept unscaled on purpose."
+  },
+  {
+   "file": "top_motion.jpg",
+   "view": "top",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "clipped",
+    "blurry"
+   ],
+   "scale": "unscaled",
+   "sharp": 0.086,
+   "ms": 268,
+   "checks": [],
+   "markers": [],
+   "scaleInfo": "No reference can be placed in the plane of the top bar, so this view is kept unscaled on purpose."
+  },
+  {
+   "file": "angled_ok.jpg",
+   "view": "angled",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "unscaled",
+   "sharp": 0.503,
+   "ms": 169,
+   "checks": [],
+   "markers": [],
+   "scaleInfo": "Oblique view: the frame spans many depths, so no single reference plane is valid. Kept unscaled on purpose."
+  },
+  {
+   "file": "angled_blur.jpg",
+   "view": "angled",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "blurry"
+   ],
+   "scale": "unscaled",
+   "sharp": 0.133,
+   "ms": 183,
+   "checks": [],
+   "markers": [],
+   "scaleInfo": "Oblique view: the frame spans many depths, so no single reference plane is valid. Kept unscaled on purpose."
+  }
+ ]
+}

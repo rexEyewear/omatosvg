@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<title>Frame Capture</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+
+  <section id="s-home" class="screen">
+    <div class="pad">
+      <p class="eyebrow">Frame capture prototype</p>
+      <h1>Scan a frame in five photos</h1>
+      <p class="lead">Front, both temples, top and an angled view. One step at a time. Photos stay on this phone until you export the bundle.</p>
+      <div id="resume-box" hidden class="card">
+        <p class="small">Unfinished scan <b id="resume-id"></b></p>
+        <button id="btn-resume" class="btn primary">Continue scan</button>
+      </div>
+      <button id="btn-new" class="btn primary">Start a new scan</button>
+      <a class="btn ghost" href="print.html" target="_blank" rel="noopener">Open the printable scale reference</a>
+      <p class="small muted">You need the printout for the front and temple views. Top and angled views are kept unscaled on purpose.</p>
+    </div>
+  </section>
+
+  <section id="s-print" class="screen" hidden>
+    <div class="pad">
+      <p class="eyebrow">Before you start</p>
+      <h2>Check your printout</h2>
+      <p class="lead">Measure the long check line on the printout with a ruler.</p>
+      <p id="print-current" class="small muted" hidden></p>
+      <button id="btn-print-ok" class="btn primary">It measures exactly 100 mm</button>
+      <div class="card">
+        <label for="print-mm" class="small">It measures something else:</label>
+        <div class="row"><input id="print-mm" type="number" inputmode="decimal" step="0.5" min="80" max="120" placeholder="e.g. 97"><span>mm</span><button id="btn-print-other" class="btn">Use</button></div>
+      </div>
+      <button id="btn-print-skip" class="btn ghost">I can't measure it right now</button>
+      <button id="btn-noprint" class="btn ghost">I don't have a printout</button>
+      <p class="small muted">Not measuring is allowed, but the scale will carry a wider uncertainty and the bundle will say so. Without a printout the app never waits for markers and every view is kept unscaled.</p>
+    </div>
+  </section>
+
+  <section id="s-capture" class="screen" hidden>
+    <header class="bar">
+      <button id="btn-cap-back" class="icon" aria-label="Back to overview">&#8592;</button>
+      <div class="grow"><div class="step" id="cap-step"></div><div class="title" id="cap-title"></div></div>
+      <div id="dots" class="dots"></div>
+    </header>
+    <div class="instruction" id="cap-instruction"></div>
+    <div class="viewport">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay"></canvas>
+      <div id="nocam" class="nocam" hidden>
+        <p id="nocam-msg">Live camera is not available here.</p>
+        <p class="small">Use the button below to take the photo with your camera app instead.</p>
+      </div>
+      <div id="hint" class="hint">Starting camera…</div>
+      <svg id="ring" class="ring" viewBox="0 0 100 100" hidden><circle cx="50" cy="50" r="44"/><circle id="ring-fg" cx="50" cy="50" r="44"/></svg>
+    </div>
+    <div class="tip" id="cap-tip"></div>
+    <footer class="controls">
+      <label class="btn small-btn" for="file-input">Camera app</label>
+      <input id="file-input" type="file" accept="image/*" capture="environment" hidden>
+      <button id="btn-shutter" class="shutter" aria-label="Take photo"></button>
+      <button id="btn-skip" class="btn small-btn ghost">Skip view</button>
+    </footer>
+    <label class="auto-toggle small"><input type="checkbox" id="auto-on" checked> Auto capture when steady</label>
+  </section>
+
+  <section id="s-review" class="screen" hidden>
+    <header class="bar">
+      <div class="grow"><div class="step" id="rev-step"></div><div class="title" id="rev-title"></div></div>
+    </header>
+    <div class="review-img"><canvas id="rev-canvas"></canvas></div>
+    <div class="pad">
+      <div id="rev-status" class="status"></div>
+      <ul id="rev-issues" class="issues"></ul>
+      <div id="rev-scale" class="small"></div>
+      <div id="rev-meas" class="meas small"></div>
+      <div id="rev-actions" class="actions"></div>
+    </div>
+  </section>
+
+  <section id="s-summary" class="screen" hidden>
+    <div class="pad">
+      <p class="eyebrow">Scan <span id="sum-id"></span></p>
+      <p class="small muted">Capture revision <span id="sum-rev"></span></p>
+      <h2>Overview</h2>
+      <ul id="sum-list" class="views"></ul>
+      <div id="sum-print" class="small muted"></div>
+      <button id="btn-recal" class="btn ghost">Change print calibration</button>
+      <button id="btn-export" class="btn primary">Export bundle (.zip)</button>
+      <p id="export-note" class="small muted"></p>
+      <button id="btn-home" class="btn ghost">Back to start</button>
+    </div>
+  </section>
+
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

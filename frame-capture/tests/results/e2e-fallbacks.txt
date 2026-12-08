@@ -1,0 +1,77 @@
+Fallback end to end run (node e2e-fallbacks.mjs), Chromium emulating a Pixel 7, fake camera showing a front with no printed markers.
+Page errors: 0
+
+--- A: printout mode, camera shows no markers
+ok: printout mode: no auto capture without strip markers (waited 5 s)
+ok: printout mode: hint asks for strip markers
+ok: clipped front: rejected
+ok: clipped front: reason shown
+ok: clipped front: cannot be accepted
+ok: clipped front: no measurements shown
+ok: blurry left temple: rejected
+ok: good right temple accepted
+ok: overview marks front as unverified reference
+export 1 (A-unverified): FC-20261208-003848-32JV_cr-18895e93eb8c45a78cffdbef.zip
+ok: schema 3, printout mode
+ok: front: status unverified_reference
+ok: front: reason attached (clipped, lenses)
+ok: front: flagged not for measurement or reconstruction
+ok: front: no scale, measurements or marker geometry in the record
+ok: front: photo included as views/front.unverified.jpg only
+ok: front: recorded hash matches the zipped photo
+ok: front: per view json also has no measurements
+ok: front: listed as reference only, not as a measurement or reconstruction view
+ok: front: diagnostics show which edge was clipped
+ok: leftTemple: status unverified_reference
+ok: leftTemple: reason attached (blurry)
+ok: leftTemple: flagged not for measurement or reconstruction
+ok: leftTemple: no scale, measurements or marker geometry in the record
+ok: leftTemple: photo included as views/leftTemple.unverified.jpg only
+ok: leftTemple: recorded hash matches the zipped photo
+ok: leftTemple: per view json also has no measurements
+ok: leftTemple: listed as reference only, not as a measurement or reconstruction view
+ok: only the right temple is a measurement view
+ok: reconstruction views: right temple and top only
+ok: right temple measured in mm
+ok: skipped angled view missing
+ok: README says reference only
+ok: manifest note explains unverified references
+ok: good front accepted
+export 2 (A-front-replaced): FC-20261208-003848-32JV_cr-4c0bfc1da00ef23d5802dae0.zip
+ok: front now accepted and measurable
+ok: unverified front file replaced
+ok: new revision: front photo replaced
+--- B: no printout mode
+ok: front instruction does not mention the strip
+ok: tip says no printout mode
+ok: no printout: auto capture fired without markers after 2.9 s
+ok: no printout: markerless front accepted by checks
+ok: no printout: shown as unscaled with the reason
+ok: markers in the photo are ignored: left temple unscaled
+ok: no printout: genuinely clipped temple still rejected
+export 3 (B-noprint): FC-20261208-003857-82Y7_cr-7bfe489c2f7cb8dba28ada2c.zip
+ok: manifest: no printout mode
+ok: no measurement views at all
+ok: no mm values anywhere in the manifest
+ok: front: unscaled, pixels only
+ok: leftTemple: unscaled, pixels only
+ok: top: unscaled, pixels only
+ok: angled: unscaled, pixels only
+ok: reason and capture mode recorded
+ok: accepted unscaled views remain usable for reconstruction
+ok: rightTemple: status unverified_reference
+ok: rightTemple: reason attached (clipped)
+ok: rightTemple: flagged not for measurement or reconstruction
+ok: rightTemple: no scale, measurements or marker geometry in the record
+ok: rightTemple: photo included as views/rightTemple.unverified.jpg only
+ok: rightTemple: recorded hash matches the zipped photo
+ok: rightTemple: per view json also has no measurements
+ok: rightTemple: listed as reference only, not as a measurement or reconstruction view
+export 4 (B-printout-added): FC-20261208-003857-82Y7_cr-e330dbf2e8056a9b7c7b82d7.zip
+ok: same scan ID, new revision after leaving no printout mode
+ok: left temple re-measured from its mat markers
+ok: front stays unscaled (no strip in that photo)
+ok: clipped temple still never measured
+ok: measurement views: left temple only
+
+ALL FALLBACK E2E CHECKS PASSED

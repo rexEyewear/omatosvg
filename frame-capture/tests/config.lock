@@ -1,0 +1,5 @@
+{
+ "sha256": "549bd11768968d23ddb301df56487ab72c5334637c49e3cd1787ee4e871c961c",
+ "frozenAt": "2026-12-07T23:10:04.386Z",
+ "note": "Analyzer settings frozen before the holdout fixtures were generated. run-fixtures.mjs refuses the holdout run if config.js changes."
+}

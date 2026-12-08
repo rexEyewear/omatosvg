@@ -1,0 +1,162 @@
+{
+ "suite": "holdout",
+ "configSha256": "549bd11768968d23ddb301df56487ab72c5334637c49e3cd1787ee4e871c961c",
+ "ranAt": "2026-12-08T00:39:43.722Z",
+ "total": 5,
+ "failed": 0,
+ "rows": [
+  {
+   "file": "holdout_aviator.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.513,
+   "ms": 495,
+   "checks": [
+    "ok   overallWidth truth 147.40 got 147.13 ±4.06 err -0.27",
+    "ok   overallHeight truth 55.34 got 55.09 ±1.53 err -0.25",
+    "ok   imageLeft A truth 58.00 got 58.10 ±1.62 err +0.10",
+    "ok   imageLeft B truth 50.00 got 49.85 ±1.39 err -0.15",
+    "ok   imageRight A truth 58.00 got 57.86 ±1.61 err -0.14",
+    "ok   imageRight B truth 50.00 got 49.75 ±1.39 err -0.25",
+    "ok   DBL truth 15.00 got 14.90 ±0.47 err -0.10"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.345,
+    "tilt": 1.061,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0134,
+     "print": 0.003,
+     "combined": 0.0138
+    }
+   }
+  },
+  {
+   "file": "holdout_hex_asym.jpg",
+   "view": "front",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.498,
+   "ms": 398,
+   "checks": [
+    "ok   overallWidth truth 134.00 got 134.02 ±3.91 err +0.02",
+    "ok   overallHeight truth 50.00 got 49.95 ±1.47 err -0.05",
+    "ok   imageLeft A truth 50.00 got 50.17 ±1.48 err +0.17",
+    "ok   imageLeft B truth 42.00 got 41.83 ±1.24 err -0.17",
+    "ok   imageRight A truth 47.00 got 47.16 ±1.39 err +0.16",
+    "ok   imageRight B truth 44.00 got 44.04 ±1.30 err +0.04",
+    "ok   DBL truth 19.00 got 18.78 ±0.59 err -0.22"
+   ],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.178,
+    "tilt": 1.032,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0142,
+     "print": 0.003,
+     "combined": 0.0145
+    }
+   }
+  },
+  {
+   "file": "holdout_aviator_clipped.jpg",
+   "view": "front",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "clipped",
+    "lenses"
+   ],
+   "scale": "scaled",
+   "sharp": 0.526,
+   "ms": 401,
+   "checks": [],
+   "markers": [
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.035,
+    "tilt": 1.002,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0133,
+     "print": 0.003,
+     "combined": 0.0137
+    }
+   }
+  },
+  {
+   "file": "holdout_hex_blur.jpg",
+   "view": "front",
+   "expect": "retake",
+   "pass": true,
+   "codes": [
+    "blurry"
+   ],
+   "scale": "scaled",
+   "sharp": 0.133,
+   "ms": 457,
+   "checks": [],
+   "markers": [
+    1,
+    2,
+    3
+   ],
+   "scaleInfo": {
+    "rms": 0.451,
+    "tilt": 1.052,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0126,
+     "print": 0.003,
+     "combined": 0.013
+    }
+   }
+  },
+  {
+   "file": "holdout_temple_thin.jpg",
+   "view": "leftTemple",
+   "expect": "accept",
+   "pass": true,
+   "codes": [],
+   "scale": "scaled",
+   "sharp": 0.51,
+   "ms": 286,
+   "checks": [
+    "ok   overallLength truth 158.53 got 158.61 ±2.91 err +0.08"
+   ],
+   "markers": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "scaleInfo": {
+    "rms": 0.082,
+    "tilt": 1.164,
+    "rel": {
+     "fit": 0.001,
+     "plane": 0.0086,
+     "print": 0.003,
+     "combined": 0.0091
+    }
+   }
+  }
+ ]
+}
