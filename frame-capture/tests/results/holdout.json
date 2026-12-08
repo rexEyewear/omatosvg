@@ -1,7 +1,7 @@
 {
  "suite": "holdout",
  "configSha256": "549bd11768968d23ddb301df56487ab72c5334637c49e3cd1787ee4e871c961c",
- "ranAt": "2026-12-07T23:13:05.505Z",
+ "ranAt": "2026-12-08T00:39:43.722Z",
  "total": 5,
  "failed": 0,
  "rows": [
@@ -13,7 +13,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.513,
-   "ms": 483,
+   "ms": 495,
    "checks": [
     "ok   overallWidth truth 147.40 got 147.13 ±4.06 err -0.27",
     "ok   overallHeight truth 55.34 got 55.09 ±1.53 err -0.25",
@@ -47,7 +47,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.498,
-   "ms": 420,
+   "ms": 398,
    "checks": [
     "ok   overallWidth truth 134.00 got 134.02 ±3.91 err +0.02",
     "ok   overallHeight truth 50.00 got 49.95 ±1.47 err -0.05",
@@ -84,7 +84,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.526,
-   "ms": 381,
+   "ms": 401,
    "checks": [],
    "markers": [
     2,
@@ -111,7 +111,7 @@
    ],
    "scale": "scaled",
    "sharp": 0.133,
-   "ms": 451,
+   "ms": 457,
    "checks": [],
    "markers": [
     1,
@@ -137,7 +137,7 @@
    "codes": [],
    "scale": "scaled",
    "sharp": 0.51,
-   "ms": 413,
+   "ms": 286,
    "checks": [
     "ok   overallLength truth 158.53 got 158.61 ±2.91 err +0.08"
    ],

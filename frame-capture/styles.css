@@ -34,6 +34,7 @@ input[type=number] { flex: 1; min-width: 0; font-size: 18px; padding: 10px; bord
 .dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
 .dots span.done { background: var(--ok); }
 .dots span.missing { background: var(--muted); }
+.dots span.unverified { background: var(--warn); }
 .dots span.cur { outline: 2px solid var(--accent); outline-offset: 2px; }
 .instruction { padding: 4px 16px 10px; font-size: 17px; line-height: 1.4; }
 .viewport { position: relative; flex: 1; min-height: 46dvh; background: #000; overflow: hidden; }
@@ -65,5 +66,5 @@ input[type=number] { flex: 1; min-width: 0; font-size: 18px; padding: 10px; bord
 .views .info { flex: 1; min-width: 0; }
 .views .name { font-weight: 700; }
 .views .st { font-size: 13px; color: var(--muted); }
-.views .st.ok { color: var(--ok); } .views .st.missing { color: var(--warn); }
+.views .st.ok { color: var(--ok); } .views .st.unverified { color: var(--warn); } .views .st.missing { color: var(--warn); }
 .views button { flex: none; }

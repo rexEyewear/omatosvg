@@ -1,15 +1,18 @@
 import { analyze } from './analyze.js';
 import { CONFIG } from './config.js';
-import { VIEWS, VIEW_BY_KEY } from './views.js';
+import { VIEWS, VIEW_BY_KEY, effectiveView } from './views.js';
 import * as store from './store.js';
 import { makeZip } from './zip.js';
 import { sha256 } from './sha256.js';
 import { updateRevision } from './revision.js';
 
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.3.0';
 const VIEW_KEYS = VIEWS.map(v => v.key);
 const bumpRevision = () => updateRevision(scan, VIEW_KEYS);
 const $ = id => document.getElementById(id);
+const noPrint = () => scan?.print?.status === 'none';
+const eff = v => effectiveView(v, noPrint());
+const hasPhoto = r => r?.status === 'accepted' || r?.status === 'unverified';
 let layout = null;
 let scan = null;          // current scan record
 let viewIdx = 0;          // index into VIEWS for capture
@@ -80,7 +83,8 @@ async function setPrint(p) {
 
 function showPrint() {
   const p = scan.print;
-  $('print-current').textContent = p ? `Current: ${p.verified ? `measured ${p.measuredMm} mm` : 'not measured'}. Changing it re-measures the accepted photos and issues a new capture revision.` : '';
+  const now = !p ? '' : p.status === 'none' ? 'no printout' : p.verified ? `measured ${p.measuredMm} mm` : 'not measured';
+  $('print-current').textContent = p ? `Current: ${now}. Changing it re-measures the accepted photos and issues a new capture revision.` : '';
   $('print-current').hidden = !p;
   show('s-print');
 }
@@ -91,18 +95,19 @@ async function reanalyseAccepted() {
     const r = scan.views[v.key];
     if (r?.status !== 'accepted') continue;
     const blob = await store.getImage(`${scan.id}/${v.key}`);
-    const { result } = await analyseBlob(blob, v);
+    const { result } = await analyseBlob(blob, eff(v));
     // keep an explicit "kept unscaled" decision unscaled
     r.analysis = result;
   }
 }
-$('btn-print-ok').onclick = () => setPrint({ status: 'measured', measuredMm: 100, correction: 1, verified: true });
+$('btn-print-ok').onclick = () => setPrint({ mode: 'printout', status: 'measured', measuredMm: 100, correction: 1, verified: true });
 $('btn-print-other').onclick = () => {
   const v = parseFloat($('print-mm').value);
   if (!(v >= 80 && v <= 120)) { alert('Enter the measured length in mm (80 to 120).'); return; }
-  setPrint({ status: 'measured', measuredMm: v, correction: v / 100, verified: true });
+  setPrint({ mode: 'printout', status: 'measured', measuredMm: v, correction: v / 100, verified: true });
 };
-$('btn-print-skip').onclick = () => setPrint({ status: 'unchecked', measuredMm: null, correction: 1, verified: false });
+$('btn-print-skip').onclick = () => setPrint({ mode: 'printout', status: 'unchecked', measuredMm: null, correction: 1, verified: false });
+$('btn-noprint').onclick = () => setPrint({ mode: 'no-printout', status: 'none', measuredMm: null, correction: 1, verified: false });
 $('btn-home').onclick = () => initHome();
 $('btn-recal').onclick = () => showPrint();
 
@@ -110,19 +115,19 @@ $('btn-recal').onclick = () => showPrint();
 function renderDots() {
   $('dots').innerHTML = VIEWS.map((v, i) => {
     const r = scan.views[v.key];
-    const cls = [r?.status === 'accepted' ? 'done' : r?.status === 'missing' ? 'missing' : '', i === viewIdx ? 'cur' : ''].join(' ');
+    const cls = [r?.status === 'accepted' ? 'done' : r?.status === 'unverified' ? 'unverified' : r?.status === 'missing' ? 'missing' : '', i === viewIdx ? 'cur' : ''].join(' ');
     return `<span class="${cls}" title="${v.title}"></span>`;
   }).join('');
 }
 
 function startCapture(i) {
   viewIdx = i;
-  const v = VIEWS[i];
+  const v = eff(VIEWS[i]);
   $('cap-step').textContent = `Step ${i + 1} of ${VIEWS.length}`;
   $('cap-title').textContent = v.title;
   $('cap-instruction').textContent = v.instruction;
   $('cap-tip').textContent = v.tip;
-  $('btn-skip').textContent = scan.views[v.key]?.status === 'accepted' ? 'Keep previous' : 'Skip view';
+  $('btn-skip').textContent = hasPhoto(scan.views[v.key]) ? 'Keep previous' : 'Skip view';
   renderDots();
   show('s-capture');
   startCamera();
@@ -132,7 +137,7 @@ $('btn-cap-back').onclick = () => showSummary();
 
 $('btn-skip').onclick = async () => {
   const v = VIEWS[viewIdx];
-  if (scan.views[v.key]?.status === 'accepted') { advance(); return; }
+  if (hasPhoto(scan.views[v.key])) { advance(); return; }
   const why = v.key.endsWith('Temple')
     ? `Skip the ${v.title.toLowerCase()}? It will be marked missing in the bundle. The other temple is never mirrored to fill it in.`
     : `Skip the ${v.title.toLowerCase()} view? It will be marked missing in the bundle.`;
@@ -207,7 +212,7 @@ function loop() {
   loopTimer = setTimeout(loop, 130);
   const video = $('video');
   if (!stream || video.readyState < 2 || live.busy) return;
-  const v = VIEWS[viewIdx];
+  const v = eff(VIEWS[viewIdx]);
   const vw = video.videoWidth, vh = video.videoHeight;
   const k = CONFIG.previewLongSide / Math.max(vw, vh);
   const w = Math.round(vw * k), h = Math.round(vh * k);
@@ -300,7 +305,7 @@ async function analyseBlob(blob, v) {
 }
 
 async function processCapture(source, mode) {
-  const v = VIEWS[viewIdx];
+  const v = eff(VIEWS[viewIdx]);
   const W = source.width, H = source.height;
   // keep the full image (capped to keep memory sane on phones), re-encoded so EXIF/GPS is stripped
   const cap = Math.min(1, 4096 / Math.max(W, H));
@@ -359,6 +364,13 @@ function showReview() {
   const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn; acts.appendChild(b); return b; };
   if (retakes.length) {
     btn('Retake', 'primary', () => startCapture(viewIdx));
+    if (pending.mode !== 'auto') {
+      btn('Save as unverified reference', 'ghost', () => saveUnverified(retakes));
+      const note = document.createElement('p');
+      note.className = 'small muted';
+      note.textContent = 'Keeps this photo in the bundle with the reason attached, marked as reference only. It is never used for measurements or automatic reconstruction.';
+      acts.appendChild(note);
+    }
   } else if (scaleIs.length) {
     btn('Retake with the printed reference', 'primary', () => startCapture(viewIdx));
     btn('Keep this view unscaled', '', () => accept([`kept unscaled: ${r.scale.reason}`]));
@@ -366,7 +378,7 @@ function showReview() {
     btn('Use this photo', 'primary', () => accept([]));
     btn('Retake', 'ghost', () => startCapture(viewIdx));
   }
-  if (scan.views[v.key]?.status === 'accepted') btn('Keep the previous photo', 'ghost', () => { pending = null; advance(); });
+  if (hasPhoto(scan.views[v.key])) btn('Keep the previous photo', 'ghost', () => { pending = null; advance(); });
   show('s-review');
 }
 
@@ -387,6 +399,26 @@ async function accept(decisions) {
   advance();
 }
 
+// A rejected manual capture the user still wants to keep. Only the photo, the
+// rejection reasons and the check metrics are kept: no scale, no measurements.
+async function saveUnverified(retakes) {
+  const v = VIEWS[viewIdx];
+  const p = pending;
+  await store.putImage(`${scan.id}/${v.key}`, p.blob);
+  scan.views[v.key] = {
+    status: 'unverified', captureMode: p.mode, capturedAt: p.capturedAt,
+    image: { width: p.width, height: p.height },
+    reasons: retakes.map(i => ({ code: i.code, message: i.message })),
+    metrics: p.result.metrics,
+    imageSha256: sha256(new Uint8Array(await p.blob.arrayBuffer())),
+    attemptsAtAcceptance: scan.attempts[v.key] || 1,
+  };
+  pending = null;
+  bumpRevision();
+  await save();
+  advance();
+}
+
 // ---------------------------------------------------------------- summary / export
 const thumbUrls = [];
 async function showSummary() {
@@ -396,26 +428,31 @@ async function showSummary() {
   for (const v of VIEWS) {
     const r = scan.views[v.key];
     let thumb = '<div class="ph"></div>', st = '<span class="st">Not captured yet</span>', label = 'Capture';
-    if (r?.status === 'accepted') {
+    if (hasPhoto(r)) {
       const b = await store.getImage(`${scan.id}/${v.key}`);
       if (b) { const u = URL.createObjectURL(b); thumbUrls.push(u); thumb = `<img src="${u}" alt="">`; }
+      label = 'Retake';
+    }
+    if (r?.status === 'accepted') {
       const sc = r.analysis.scale;
-      const how = sc.status === 'scaled' ? `scaled (${sc.method})` : (v.scale === 'none' ? 'unscaled by design' : 'kept unscaled');
-      st = `<span class="st ok">Accepted · ${how}</span>`; label = 'Retake';
+      const how = sc.status === 'scaled' ? `scaled (${sc.method})` : (v.scale === 'none' ? 'unscaled by design' : noPrint() ? 'unscaled, no printout' : 'kept unscaled');
+      st = `<span class="st ok">Accepted · ${how}</span>`;
+    } else if (r?.status === 'unverified') {
+      st = `<span class="st unverified">Unverified reference · not for measurement (${r.reasons.map(x => x.code).join(', ')})</span>`;
     } else if (r?.status === 'missing') { st = '<span class="st missing">Missing · skipped</span>'; label = 'Capture'; }
     items.push(`<li data-key="${v.key}">${thumb}<div class="info"><div class="name">${v.title}</div>${st}</div><button class="btn small-btn">${label}</button></li>`);
   }
   $('sum-list').innerHTML = items.join('');
   for (const li of $('sum-list').querySelectorAll('li')) li.querySelector('button').onclick = () => { returnToSummary = true; startCapture(VIEWS.findIndex(v => v.key === li.dataset.key)); };
   const p = scan.print;
-  $('sum-print').textContent = p?.verified ? `Print check: measured ${p.measuredMm} mm on the 100 mm line (correction ×${p.correction.toFixed(3)}).` : 'Print check: not measured. Scaled views carry extra uncertainty.';
+  $('sum-print').textContent = p?.status === 'none' ? 'No printout mode: every view is unscaled.' : p?.verified ? `Print check: measured ${p.measuredMm} mm on the 100 mm line (correction ×${p.correction.toFixed(3)}).` : 'Print check: not measured. Scaled views carry extra uncertainty.';
   $('sum-rev').textContent = scan.captureRevision || '';
   $('export-note').textContent = scan.exportedAt ? `Last exported ${new Date(scan.exportedAt).toLocaleString()}` : '';
   show('s-summary');
 }
 
 $('btn-export').onclick = async () => {
-  const missing = VIEWS.filter(v => scan.views[v.key]?.status !== 'accepted');
+  const missing = VIEWS.filter(v => !hasPhoto(scan.views[v.key]));
   if (missing.length && !confirm(`${missing.map(v => v.title).join(', ')} will be marked missing in the bundle. Export anyway?`)) return;
   const blob = await buildBundle();
   const fname = `${scan.id}_${scan.captureRevision}.zip`;
@@ -431,7 +468,7 @@ $('btn-export').onclick = async () => {
 async function ensureImageHashes() {
   for (const v of VIEWS) {
     const r = scan.views[v.key];
-    if (r?.status === 'accepted' && !r.imageSha256) {
+    if (hasPhoto(r) && !r.imageSha256) {
       const b = await store.getImage(`${scan.id}/${v.key}`);
       r.imageSha256 = sha256(new Uint8Array(await b.arrayBuffer()));
     }
@@ -453,12 +490,26 @@ export async function buildBundle() {
       const a = r.analysis;
       views[v.key] = {
         ...ids, status: 'accepted', title: v.title, file, imageSha256: r.imageSha256, captureMode: r.captureMode, capturedAt: r.capturedAt,
-        attempts: r.attemptsAtAcceptance || 1, image: r.image, scaleIntent: v.scale,
+        usableForMeasurement: a.scale.status === 'scaled', usableForReconstruction: true,
+        attempts: r.attemptsAtAcceptance || 1, image: r.image, scaleIntent: v.scale, captureScaleMode: noPrint() && v.scale !== 'none' ? 'no-printout' : v.scale,
         scale: a.scale, measurements: a.measurements,
         checks: { passed: a.ok, issuesAtAcceptance: a.issues, metrics: a.metrics },
         markersAnalysisPx: a.markers, userDecisions: r.decisions,
       };
       files.push({ name: `views/${v.key}.json`, data: JSON.stringify(views[v.key], null, 1) });
+    } else if (r?.status === 'unverified') {
+      const b = await store.getImage(`${scan.id}/${v.key}`);
+      const file = `views/${v.key}.unverified.jpg`;
+      files.push({ name: file, data: new Uint8Array(await b.arrayBuffer()) });
+      views[v.key] = {
+        ...ids, status: 'unverified_reference', title: v.title, file, imageSha256: r.imageSha256,
+        captureMode: r.captureMode, capturedAt: r.capturedAt, attempts: r.attemptsAtAcceptance || 1, image: r.image,
+        usableForMeasurement: false, usableForReconstruction: false,
+        rejectionReasons: r.reasons,
+        diagnostics: { metricsAtCapture: r.metrics },
+        note: 'The scanner rejected this photo; the user kept it as a reference. Never use it for measurements or automatic reconstruction. No scale or measurements are provided.',
+      };
+      files.push({ name: `views/${v.key}.unverified.json`, data: JSON.stringify(views[v.key], null, 1) });
     } else {
       views[v.key] = {
         status: 'missing', title: v.title, reason: r?.reason || 'not captured',
@@ -473,10 +524,16 @@ export async function buildBundle() {
     'Hidden geometry is not reconstructed. Missing views are recorded as missing, never mirrored from the other side.',
     'Front view: image left is the wearer right side.',
   ];
-  if (!scan.print?.verified) notes.push('The printed 100 mm check line was not measured, so print scaling may be off by a few percent.');
+  if (VIEWS.some(v => scan.views[v.key]?.status === 'unverified')) notes.push('Views with status unverified_reference failed the capture checks and were kept by the user as reference only. Do not measure or reconstruct from them.');
+  if (noPrint()) notes.push('No printout mode: no reference was used, so no view is scaled and there are no mm measurements in this bundle.');
+  else if (!scan.print?.verified) notes.push('The printed 100 mm check line was not measured, so print scaling may be off by a few percent.');
   const manifest = {
-    schema: 'frame-capture-bundle/2', scanId: scan.id, captureRevision: scan.captureRevision,
-    captureRevisionDefinition: 'Fingerprint of the capture: scan ID, print calibration, and per view the accepted photo (image sha256, capture time, user decisions) or the skip. Export time, attempt counts and rejected retakes do not change it. Same revision = same photos and same calibration.',
+    schema: 'frame-capture-bundle/3', scanId: scan.id, captureRevision: scan.captureRevision,
+    captureMode: noPrint() ? 'no-printout' : 'printout',
+    measurementViews: VIEWS.filter(v => views[v.key].usableForMeasurement).map(v => v.key),
+    reconstructionViews: VIEWS.filter(v => views[v.key].usableForReconstruction).map(v => v.key),
+    referenceOnlyViews: VIEWS.filter(v => views[v.key].status === 'unverified_reference').map(v => v.key),
+    captureRevisionDefinition: 'Fingerprint of the capture: scan ID, print calibration or no printout mode, and per view the accepted or unverified photo (image sha256, capture time, user decisions or rejection reasons) or the skip. Export time, attempt counts and rejected retakes do not change it. Same revision = same photos and same calibration.',
     revisionHistory: scan.revisionHistory, app: { name: 'frame-capture-prototype', version: APP_VERSION },
     createdAt: scan.createdAt, exportedAt: new Date().toISOString(),
     print: scan.print, reference: { layoutVersion: layout.version, strip: layout.strip, mat: layout.mat },
@@ -484,7 +541,7 @@ export async function buildBundle() {
     privacy: 'Images were processed on the device only. EXIF metadata (including location) is stripped by re-encoding.',
   };
   files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 1) });
-  const lines = [`Frame capture bundle`, `scanId: ${scan.id}`, `captureRevision: ${scan.captureRevision}`, '', ...VIEWS.map(v => { const x = views[v.key]; return `${v.title}: ${x.status}${x.status === 'accepted' ? ` (${x.scale.status}${x.scale.status === 'scaled' ? ', ' + x.scale.method : ''}, ${x.captureMode})` : ` (${x.reason})`}`; }), '', ...notes.map(n => '- ' + n), ''];
+  const lines = [`Frame capture bundle`, `scanId: ${scan.id}`, `captureRevision: ${scan.captureRevision}`, '', ...VIEWS.map(v => { const x = views[v.key]; return `${v.title}: ${x.status}${x.status === 'accepted' ? ` (${x.scale.status}${x.scale.status === 'scaled' ? ', ' + x.scale.method : ''}, ${x.captureMode})` : x.status === 'unverified_reference' ? ` (reference only, not for measurement: ${x.rejectionReasons.map(i => i.code).join(', ')})` : ` (${x.reason})`}`; }), '', ...notes.map(n => '- ' + n), ''];
   files.push({ name: 'README.txt', data: lines.join('\n') });
   return makeZip(files.map(f => ({ name: `${scan.id}/${f.name}`, data: f.data })));
 }

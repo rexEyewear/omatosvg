@@ -16,9 +16,10 @@ export function revisionContent(scan, viewKeys) {
   for (const k of viewKeys) {
     const r = scan.views[k];
     if (r?.status === 'accepted') views[k] = { status: 'accepted', imageSha256: r.imageSha256, capturedAt: r.capturedAt, decisions: r.decisions || [] };
+    else if (r?.status === 'unverified') views[k] = { status: 'unverified', imageSha256: r.imageSha256, capturedAt: r.capturedAt, reasons: r.reasons.map(x => x.code) };
     else if (r?.status === 'missing') views[k] = { status: 'missing', reason: r.reason };
   }
-  return { v: 1, scanId: scan.id, print: { status: p.status ?? null, measuredMm: p.measuredMm ?? null, correction: p.correction ?? null, verified: !!p.verified }, views };
+  return { v: 1, scanId: scan.id, print: { mode: p.mode ?? 'printout', status: p.status ?? null, measuredMm: p.measuredMm ?? null, correction: p.correction ?? null, verified: !!p.verified }, views };
 }
 
 export function revisionId(content) {
@@ -28,12 +29,14 @@ export function revisionId(content) {
 function describe(prev, next) {
   if (!prev) return ['first revision'];
   const out = [];
-  if (canonical(prev.print) !== canonical(next.print)) out.push(`calibration changed (${prev.print.measuredMm ?? 'unchecked'} -> ${next.print.measuredMm ?? 'unchecked'} mm on the 100 mm line)`);
+  const cal = p => p.status === 'none' ? 'no printout' : `${p.measuredMm ?? 'unchecked'} mm on the 100 mm line`;
+  if (canonical(prev.print) !== canonical(next.print)) out.push(`calibration changed (${cal(prev.print)} -> ${cal(next.print)})`);
   for (const k of new Set([...Object.keys(prev.views), ...Object.keys(next.views)])) {
     const a = prev.views[k], b = next.views[k];
     if (canonical(a) === canonical(b)) continue;
     if (!b) out.push(`${k} removed`);
     else if (b.status === 'missing') out.push(`${k} skipped`);
+    else if (b.status === 'unverified') out.push(`${k} saved as unverified reference (${b.reasons.join(', ')})`);
     else if (!a || a.status === 'missing') out.push(`${k} photo accepted`);
     else if (a.imageSha256 !== b.imageSha256 || a.capturedAt !== b.capturedAt) out.push(`${k} photo replaced`);
     else out.push(`${k} decision changed`);

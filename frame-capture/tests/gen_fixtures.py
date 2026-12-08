@@ -524,13 +524,14 @@ def holdout_suite(out):
     return R
 
 
-def y4m(path, size=(1280, 720)):
+def y4m(path, size=(1280, 720), strip=True):
     """Fake camera stream: a few moving frames, then a steady front view."""
     rng = np.random.default_rng(3)
     n, s = front_spec('cam', 'round', 'round', 48, 46, 20, 4.0)
     tmp = os.path.dirname(path)
-    meta = make_front('cam_front', s, tmp, rng, size=size, s=size[0] * 0.66 / 180, theta=2, tilt=(0, 0))
-    base = Image.open(os.path.join(tmp, 'cam_front.jpg')).convert('RGB')
+    name = 'cam_front' if strip else 'cam_front_nostrip'
+    meta = make_front(name, s, tmp, rng, size=size, s=size[0] * 0.66 / 180, theta=2, tilt=(0, 0), strip=strip)
+    base = Image.open(os.path.join(tmp, name + '.jpg')).convert('RGB')
     W, Hh = size
     frames = []
     for k in range(5):
@@ -554,7 +555,7 @@ def y4m(path, size=(1280, 720)):
 if __name__ == '__main__':
     mode = sys.argv[1]
     if mode == 'y4m':
-        y4m(sys.argv[2])
+        y4m(sys.argv[2], strip=not (len(sys.argv) > 3 and sys.argv[3] == 'nostrip'))
         sys.exit()
     out = os.path.join(HERE, 'fixtures', mode)
     os.makedirs(out, exist_ok=True)
