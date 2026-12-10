@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "find-skills": {
+      "commit": "b8bd9835b665fc434c9ed54247a5f320a4208707",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
